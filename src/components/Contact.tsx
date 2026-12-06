@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { SectionHeader, CTA } from "@/components/Section";
 import { sendContactMessage } from "@/app/actions";
+import { CONTACT_EMAIL } from "@/lib/constants";
 
 function InputField({
   label,
@@ -27,7 +28,7 @@ function InputField({
   maxLength?: number;
 }) {
   const baseClass =
-    "w-full bg-card border border-border rounded-xl px-4 py-3 text-text text-sm text-center placeholder:text-muted focus:placeholder:text-transparent focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/20 transition-all duration-200 resize-none";
+    "w-full bg-card border border-border rounded-xl px-4 py-3 text-text text-sm placeholder:text-muted focus:placeholder:text-transparent focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/20 transition-all duration-200 resize-none";
 
   return (
     <div>
@@ -42,11 +43,7 @@ function InputField({
           required={required}
           rows={rows}
           maxLength={maxLength}
-          /* align-content centres the lines in the box, which is what puts the
-             placeholder on the textarea's middle instead of its first row.
-             `-safe` so a message longer than the box falls back to top-aligned
-             rather than centring itself out of view past the scroll origin. */
-          className={`${baseClass} content-center-safe`}
+          className={baseClass}
         />
       ) : (
         <input
@@ -87,7 +84,9 @@ export default function Contact() {
             centred column rather than a grid — narrower than the max-w-5xl
             rail the other sections use, because centred fields need a short
             measure to stay readable. */}
-        <div className="mt-24 md:mt-32 mx-auto max-w-2xl text-center">
+        {/* role="status": the swap to the success panel, and the error line,
+            are announced to screen readers rather than happening silently. */}
+        <div role="status" className="mt-24 md:mt-32 mx-auto max-w-2xl text-center">
           {status === "success" ? (
             <div className="flex flex-col items-center gap-4">
               <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
@@ -110,7 +109,7 @@ export default function Contact() {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5 text-left">
               <div className="grid sm:grid-cols-2 gap-5">
                 <InputField
                   label={t.contact.name_label}
@@ -153,8 +152,10 @@ export default function Contact() {
                 className="absolute -left-[9999px] w-px h-px opacity-0"
               />
 
-              <label className="self-center flex items-start gap-2 text-left text-xs text-muted">
-                <input type="checkbox" name="consent" required className="mt-0.5" />
+              <label className="flex items-start gap-3 py-2 text-xs text-muted cursor-pointer">
+                {/* 20px box inside a padded, fully clickable label row, so the
+                    tap target is the whole line, not a 13px square. */}
+                <input type="checkbox" name="consent" required className="w-5 h-5 shrink-0 accent-text" />
                 <span>
                   {t.contact.consent_pre}
                   <Link href="/politica-privacidad" className="underline underline-offset-2 hover:text-text transition-colors duration-200">
@@ -168,11 +169,11 @@ export default function Contact() {
                 <p className="text-xs text-error">{t.contact.error}</p>
               )}
 
-              <div className="flex flex-wrap items-center justify-center gap-3">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <button
                   type="submit"
                   disabled={status === "loading"}
-                  className={`${CTA} self-start disabled:opacity-60 disabled:cursor-not-allowed`}
+                  className={`${CTA} disabled:opacity-60 disabled:cursor-not-allowed`}
                   
                 >
                   {status === "loading" ? t.contact.sending : t.contact.send}
@@ -188,6 +189,14 @@ export default function Contact() {
                     </svg>
                   )}
                 </button>
+                {/* The way out when the form fails, and the channel some people
+                    prefer anyway. */}
+                <p className="text-xs text-muted">
+                  {t.contact.or}:{" "}
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-2 hover:text-text transition-colors duration-200">
+                    {CONTACT_EMAIL}
+                  </a>
+                </p>
               </div>
             </form>
           )}

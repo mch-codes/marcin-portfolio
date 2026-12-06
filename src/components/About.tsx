@@ -70,7 +70,10 @@ export default function About() {
   /* Under reduced motion, or when the page opens already scrolled (a reload
      mid-page, hero not in view to watch), go straight to the corners. */
   useLayoutEffect(() => {
-    const skip = reducedMotion || window.scrollY > 0;
+    // Also skipped on a repeat visit this session (back from a legal page, a
+    // reload): the intro is a first impression, not a toll on every load.
+    const skip = reducedMotion || window.scrollY > 0 || !!sessionStorage.getItem("intro-seen");
+    sessionStorage.setItem("intro-seen", "1");
     const pieces = [name, copy, cta];
     const refs = [nameRef, copyRef, ctaRef];
     let controls: { stop: () => void }[] = [];

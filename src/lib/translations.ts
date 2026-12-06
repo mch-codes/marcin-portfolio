@@ -22,7 +22,7 @@ export const translations = {
       cta_primary: "Cuéntame tu proyecto",
     },
     midcta: {
-      text: "¿Quieres algo así para tu taller? Hablemos.",
+      text: "¿Quieres algo así para tu negocio? Hablemos.",
       button: "Cuéntame tu proyecto",
     },
     services: {
@@ -238,7 +238,7 @@ export const translations = {
       cta_primary: "Tell me about your project",
     },
     midcta: {
-      text: "Want something like this for your workshop? Let's talk.",
+      text: "Want something like this for your business? Let's talk.",
       button: "Tell me about your project",
     },
     services: {

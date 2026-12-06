@@ -38,7 +38,7 @@ export default function AboutMe() {
                   line-height opens gaps the eye reads as paragraph breaks.
                   Steps up with the column: beside the portrait it has roughly
                   half the width it had running full-bleed. */}
-              <p className="text-4xl xl:text-5xl font-normal leading-tight tracking-tight text-text">
+              <p className="text-3xl md:text-4xl xl:text-5xl font-normal leading-tight tracking-tight text-text">
                 <strong className="font-bold">{openers}</strong> {rest}
               </p>
               <div className="mt-8 md:mt-10 max-w-2xl space-y-6 text-base md:text-lg font-normal text-muted leading-relaxed">

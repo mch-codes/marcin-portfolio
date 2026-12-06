@@ -32,7 +32,9 @@ function LangToggle({ className = "" }: { className?: string }) {
           <button
             onClick={() => setLanguage(lang)}
             aria-current={language === lang ? "true" : undefined}
-            className={`${NAV_ITEM} ${language === lang ? "text-text" : "text-muted hover:text-text"}`}
+            // before: widens the tap target to ~40×47 without moving the
+            // underline (NAV_ITEM's after:) or the row's spacing.
+            className={`${NAV_ITEM} before:absolute before:-inset-2 ${language === lang ? "text-text" : "text-muted hover:text-text"}`}
           >
             {lang}
           </button>
@@ -48,6 +50,25 @@ export default function Navigation() {
   const [pastHero, setPastHero] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [atFooter, setAtFooter] = useState(false);
+  // Repeat visit in this session: About.tsx skips the intro, so the bar
+  // doesn't wait for it. Not rendered into markup, so no hydration mismatch.
+  const [introDelay] = useState(() =>
+    typeof window !== "undefined" && sessionStorage.getItem("intro-seen") ? 0 : 1.4
+  );
+
+  // Escape or a tap anywhere outside the bar closes the mobile menu.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    const onDown = (e: PointerEvent) =>
+      !document.querySelector("header")?.contains(e.target as Node) && setMenuOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -122,7 +143,7 @@ export default function Navigation() {
     <m.header
       initial={{ y: "-100%" }}
       animate={{ y: 0 }}
-      transition={{ duration: 0.6, delay: 1.4, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.6, delay: introDelay, ease: [0.22, 1, 0.36, 1] }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${
         scrolled
           ? "bg-bg/90 backdrop-blur-xl border-border/50"
@@ -143,13 +164,14 @@ export default function Navigation() {
             leaving the two side columns to behave as a plain split bar. */}
         <nav className="col-start-2 hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
-            <button
+            <a
               key={link.id}
-              onClick={() => scrollToSection(link.id)}
+              href={`#${link.id}`}
+              onClick={(e) => { e.preventDefault(); scrollToSection(link.id); }}
               className={`${NAV_ITEM} text-text`}
             >
               {link.label}
-            </button>
+            </a>
           ))}
           <LangToggle />
         </nav>
@@ -189,13 +211,14 @@ export default function Navigation() {
           >
             <nav className="flex flex-col px-6 md:px-16 py-4 gap-4">
               {navLinks.map((link) => (
-                <button
+                <a
                   key={link.id}
-                  onClick={() => { scrollToSection(link.id); setMenuOpen(false); }}
+                  href={`#${link.id}`}
+                  onClick={(e) => { e.preventDefault(); scrollToSection(link.id); setMenuOpen(false); }}
                   className={`text-text text-base font-semibold lowercase py-1 border-b border-border last:border-0 text-left ${FOCUS_RING}`}
                 >
                   {link.label}
-                </button>
+                </a>
               ))}
             </nav>
           </m.div>

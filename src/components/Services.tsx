@@ -2,7 +2,7 @@
 
 import { m } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
-import { SectionHeader, Reveal, CTA, Footnote, HAIRLINE_WIPE } from "@/components/Section";
+import { SectionHeader, Reveal, CTA, HAIRLINE_WIPE } from "@/components/Section";
 import { scrollToSection } from "@/lib/scroll";
 
 const withPeriod = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
@@ -20,7 +20,10 @@ type LineItem = { label: string; price: string; desc?: string };
  */
 function pickService(title: string, template: string) {
   const box = document.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
-  if (box) box.value = template.replace("{service}", title);
+  // Only overwrite our own earlier prefill, never what the visitor typed.
+  if (box && (!box.value || box.value === box.dataset.prefill)) {
+    box.value = box.dataset.prefill = template.replace("{service}", title);
+  }
   scrollToSection("contact");
 }
 
@@ -84,7 +87,7 @@ function ServiceCardItem({ card, delay }: { card: ServiceCard; delay: number }) 
               rather than a second price, and it steps to full text colour
               with the hairline above it. Same justify-between row as
               LineItemRow below. */}
-          <span aria-hidden className="text-border-light transition-colors duration-300 group-hover:text-text">
+          <span aria-hidden className="text-muted transition-colors duration-300 group-hover:text-text">
             &rarr;
           </span>
         </p>
@@ -181,7 +184,7 @@ export default function Services() {
           transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
           // max-w-5xl to match the rails above, so the button's left edge
           // lands on the first card's, not on the page gutter.
-          className="mt-16 md:mt-20 mx-auto max-w-5xl flex justify-start"
+          className="mt-16 md:mt-20 mx-auto max-w-5xl flex flex-wrap items-center gap-x-6 gap-y-3"
         >
           {/* Same jump to the form as every other CTA — a mailto: did nothing
               on a phone without a mail app set up. */}
@@ -195,9 +198,10 @@ export default function Services() {
           >
             {t.services.cta_button}
           </a>
+          {/* The reassurance sits beside the button it de-risks, not across
+              the page in the far gutter. */}
+          <p className="font-mono text-xs text-muted leading-relaxed">{t.services.cta_text}</p>
         </m.div>
-
-        <Footnote>{t.services.cta_text}</Footnote>
       </div>
     </section>
   );
