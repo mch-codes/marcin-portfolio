@@ -196,9 +196,11 @@ export default function Navigation() {
           <Dot text="Marcin" />
         </Link>
 
-        {/* Desktop nav — the middle column. Collapses to zero width below md,
-            leaving the two side columns to behave as a plain split bar. */}
-        <nav className="col-start-2 hidden md:flex items-center gap-8">
+        {/* Desktop nav — the middle column. Collapses to zero width below xl,
+            leaving the two side columns to behave as a plain split bar. xl: the
+            five links plus the toggle need ~800px, and at 768 and 1024 they wrapped
+            into the logo with the toggle off screen. */}
+        <nav className="col-start-2 hidden xl:flex items-center gap-8">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -218,13 +220,13 @@ export default function Navigation() {
           {/* Wrapped rather than given `hidden md:flex` directly: LangToggle's
               own class list already carries `flex`, and two unprefixed display
               utilities on one element resolve by stylesheet order, not intent. */}
-          <div className="md:hidden">
+          <div className="xl:hidden">
             <LangToggle />
           </div>
 
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className={`md:hidden text-muted hover:text-text transition-colors p-3 -m-2 ${FOCUS_RING}`}
+            className={`xl:hidden text-muted hover:text-text transition-colors p-3 -m-2 ${FOCUS_RING}`}
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
           >
@@ -245,7 +247,7 @@ export default function Navigation() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
-            className="md:hidden bg-bg/95 backdrop-blur-md border-b border-border overflow-hidden"
+            className="xl:hidden bg-bg/95 backdrop-blur-md border-b border-border overflow-hidden"
           >
             <nav className="flex flex-col px-6 md:px-16 py-4 gap-4">
               {navLinks.map((link) => (

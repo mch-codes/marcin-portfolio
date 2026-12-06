@@ -40,7 +40,9 @@ export default function Footer() {
 
   return (
     <footer className="border-t border-border py-10 bg-bg">
-      <div className="px-6 md:px-16 flex flex-col sm:flex-row items-center justify-between gap-6">
+      {/* One row from xl: below it the two groups don't fit side by side and
+          the tagline was squeezed into a narrow column at 768 and 1024. */}
+      <div className="px-6 md:px-16 flex flex-col xl:flex-row items-center justify-between gap-6">
         {/* Wraps and centres below sm: on one row at 390px the badge got
             squeezed into an oval and the privacy link ran off the edge. */}
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">

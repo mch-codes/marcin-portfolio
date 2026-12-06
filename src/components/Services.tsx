@@ -159,7 +159,7 @@ export default function Services({ as = "h2" }: { as?: "h1" | "h2" }) {
             they aren't full packages and don't need three Reveals of prose
             each. max-w-5xl / 3 cols keeps each card at roughly the same
             width it had in the old 2-col / max-w-4xl layout. */}
-        <div className="mt-24 md:mt-32 mx-auto max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-x-12 gap-y-14">
+        <div className="mt-24 md:mt-32 mx-auto max-w-5xl grid grid-cols-1 lg:grid-cols-3 gap-x-12 gap-y-14">
           {cards.map((card, i) => (
             <ServiceCardItem key={i} card={card} delay={i * 0.2} h1Page={as === "h1"} />
           ))}
