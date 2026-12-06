@@ -1,7 +1,7 @@
 "use client";
 
-import { m, useInView, useReducedMotion } from "framer-motion";
-import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { animate, m, useInView, useMotionValue, useReducedMotion } from "framer-motion";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 
 // Built on first read, not at import: matchMedia doesn't exist on the server.
 let mql: MediaQueryList | undefined;
@@ -216,17 +216,35 @@ export function Reveal({
   children: React.ReactNode;
 }) {
   const reducedMotion = useReducedMotion();
-  const ref = useRef(null);
+  const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
+  // Server-rendered visible, so whatever is on the first screen paints with
+  // the HTML instead of waiting for JS (it was the LCP on /servicios at
+  // ~4s). Only a block that starts below the fold is hidden, before the
+  // browser paints the hydrated page, and fades in when scrolled to.
+  // Motion values rather than state: hiding it costs no re-render.
+  const opacity = useMotionValue(1);
+  const y = useMotionValue(0);
+
+  useLayoutEffect(() => {
+    if (reducedMotion || !ref.current) return;
+    if (ref.current.getBoundingClientRect().top > window.innerHeight) {
+      opacity.set(0);
+      y.set(12);
+    }
+    // Mount only: a block's starting position is the only thing that counts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!isInView) return;
+    const t = { duration: 0.7, delay: reducedMotion ? 0 : delay, ease };
+    animate(opacity, 1, t);
+    animate(y, 0, t);
+  }, [isInView, reducedMotion, delay, opacity, y]);
 
   return (
-    <m.div
-      ref={ref}
-      initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.7, delay: reducedMotion ? 0 : delay, ease }}
-      className={className}
-    >
+    <m.div ref={ref} style={{ opacity, y }} className={className}>
       {children}
     </m.div>
   );
