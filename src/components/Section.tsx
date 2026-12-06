@@ -137,7 +137,9 @@ export function SectionHeader({
         <div ref={ref}>
           <Heading
             ref={wordRef}
-            initial={{ opacity: 0, y: 20 }}
+            // A page's h1 is its largest paint: server-rendered visible rather
+            // than held at opacity 0 until JS hydrates and runs the reveal.
+            initial={as === "h1" ? false : { opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, ease }}
             /* Inline, not a `font-sans` utility: the unlayered `h1, h2, h3` rule

@@ -321,6 +321,7 @@ function ProjectStory({ project: p, first }: { project: ProjectCard; first: bool
                 sizes="(max-width: 639px) 100vw, 50vw"
                 // The page's first shot is its largest paint: don't lazy-load it.
                 loading={first && i === 0 ? "eager" : undefined}
+                fetchPriority={first && i === 0 ? "high" : undefined}
                 className={isPhone ? "object-contain py-4" : "object-cover object-top"}
               />
             </div>

@@ -27,7 +27,9 @@ function pickService(title: string, template: string) {
   scrollToSection("contact");
 }
 
-function ServiceCardItem({ card, delay }: { card: ServiceCard; delay: number }) {
+function ServiceCardItem({ card, delay, h1Page }: { card: ServiceCard; delay: number; h1Page: boolean }) {
+  // One level under the section heading: h2 on /servicios (heading is the h1).
+  const Title = h1Page ? "h2" : "h3";
   const { t } = useLanguage();
 
   return (
@@ -51,9 +53,9 @@ function ServiceCardItem({ card, delay }: { card: ServiceCard; delay: number }) 
       className="group flex flex-col items-start text-left w-full max-w-xs h-full rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-bg"
     >
       <Reveal delay={delay}>
-        <h3 className="text-2xl font-bold text-text tracking-tight leading-tight">
+        <Title className="text-2xl font-bold text-text tracking-tight leading-tight">
           {withPeriod(card.title)}
-        </h3>
+        </Title>
       </Reveal>
 
       <Reveal delay={delay + 0.25} className="flex flex-col items-start w-full">
@@ -159,7 +161,7 @@ export default function Services({ as = "h2" }: { as?: "h1" | "h2" }) {
             width it had in the old 2-col / max-w-4xl layout. */}
         <div className="mt-24 md:mt-32 mx-auto max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-x-12 gap-y-14">
           {cards.map((card, i) => (
-            <ServiceCardItem key={i} card={card} delay={i * 0.2} />
+            <ServiceCardItem key={i} card={card} delay={i * 0.2} h1Page={as === "h1"} />
           ))}
         </div>
 

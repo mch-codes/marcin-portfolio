@@ -6,6 +6,7 @@ import SmoothScroll from "@/components/SmoothScroll";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { Analytics } from "@vercel/analytics/react";
+import { SITE_URL } from "@/lib/seo";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -35,7 +36,6 @@ const dmMono = DM_Mono({
   weight: ["400"],
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://marcin-portfolio-mocha.vercel.app";
 
 // ProfilePage wrapper: a bare Person isn't a rich-result type, so Google's
 // Rich Results Test reported nothing.
