@@ -6,11 +6,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /**
  * The chef photo turning into code, played as a short sequence when the
  * portrait comes into view — not scrubbed to scroll, so it reads as a
- * transition happening rather than one the reader has to drive:
+ * transition happening rather than one the reader has to drive.
  *
- *   pixelate  photo breaks into blocks that grow to the code grid
- *   flip      each block, in random order, becomes a flickering glyph
- *   decode    the flicker settles into real source, top to bottom
+ * One gesture: a scan line travels down the photo. Above it is code, below it
+ * the untouched photo. Each cell the line reaches flickers through noise while
+ * the photo under it fades to paper, then settles into its line of source.
+ * The line is gently wavy (per column) so it reads as a scan, not a ruler.
  *
  * It resets once the portrait leaves the screen, so coming back replays it.
  * Reduced motion gets the finished code portrait and no sequence.
@@ -47,14 +48,16 @@ const CELL_H = 8;
 const COLS = Math.floor(WIDTH / CELL_W);
 const ROWS = Math.floor(HEIGHT / CELL_H);
 
-/* Stage boundaries, in seconds. DECODE_SWEEP is how long the settle front
-   takes to travel from the top row to the bottom; each cell also gets up to
-   JITTER of its own so the front is ragged rather than a ruler line. */
-const PIXELATE_END = 0.9;
-const FLIP_END = 1.6;
-const DECODE_SWEEP = 1.1;
-const JITTER = 0.5;
-const TOTAL = FLIP_END + DECODE_SWEEP + JITTER;
+/* Timing, in seconds. HOLD lets the photo be seen first. SWEEP is the scan
+   line's trip from top to bottom. FLICKER is how long a cell spends as noise
+   (the photo under it fading out meanwhile). WAVE bends the line by column,
+   GRAIN adds a little per-cell raggedness on top. */
+const HOLD = 0.4;
+const SWEEP = 2.0;
+const FLICKER = 0.35;
+const WAVE = 0.12;
+const GRAIN = 0.05;
+const TOTAL = HOLD + SWEEP + WAVE * 2 + GRAIN + FLICKER;
 
 /* Deterministic per-cell randomness — ponytail: fract-sine hash, no table. */
 const rand = (n: number) => {
@@ -64,11 +67,10 @@ const rand = (n: number) => {
 const ease = (x: number) => 1 - (1 - x) ** 3;
 
 /**
- * lum: the cell's grey (0-255), for the block it shows while pixelated.
  * alpha: how strongly its glyph is inked, 0 (left blank) to 1.
- * flipAt / settleAt: when, in seconds, it turns into noise and into code.
+ * flipAt / settleAt: when, in seconds, the scan reaches it and when it settles.
  */
-type Cell = { char: string; lum: number; alpha: number; flipAt: number; settleAt: number };
+type Cell = { char: string; alpha: number; flipAt: number; settleAt: number };
 
 export default function Portrait({ alt }: { alt: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -88,8 +90,7 @@ export default function Portrait({ alt }: { alt: string }) {
       imgRef.current = img;
 
       /* Sampled by downscaling to one pixel per cell: the browser averages
-         each cell's area, which is also exactly what the last pixelate frame
-         shows, so the blocks and the first glyphs agree on their grey. */
+         each cell's area, which is the grey the glyph stands in for. */
       const off = document.createElement("canvas");
       off.width = COLS;
       off.height = ROWS;
@@ -111,12 +112,16 @@ export default function Portrait({ alt }: { alt: string }) {
         const dark = 1 - (l - min) / span;
         const a = Math.min(1, dark ** 3 * 1.5);
         const row = Math.floor(n / COLS);
+        const col = n % COLS;
+        // Two slow sines per column make a soft, uneven wave, the same on
+        // every play (no random walk), plus a touch of per-cell grain.
+        const wave = WAVE * (1 + 0.6 * Math.sin(col * 0.17) + 0.4 * Math.sin(col * 0.41 + 1.3)) / 2;
+        const flipAt = HOLD + (row / ROWS) * SWEEP + wave + rand(n) * GRAIN;
         return {
           char: SOURCE[n % SOURCE.length],
-          lum: l,
           alpha: a < 0.06 ? 0 : a,
-          flipAt: PIXELATE_END + rand(n) * (FLIP_END - PIXELATE_END),
-          settleAt: FLIP_END + (row / ROWS) * DECODE_SWEEP + rand(n + 7) * JITTER,
+          flipAt,
+          settleAt: flipAt + FLICKER,
         };
       });
       setReady(true);
@@ -147,30 +152,10 @@ export default function Portrait({ alt }: { alt: string }) {
     const bg = css.getPropertyValue("--color-bg").trim();
     const ink = css.getPropertyValue("--color-text").trim();
 
-    // Stage 1: the photo, drawn small and blown back up with smoothing off,
-    // so it breaks into blocks that grow until they match the code grid.
-    if (t < PIXELATE_END) {
-      const k = ease(t / PIXELATE_END);
-      if (k < 0.02) {
-        ctx.drawImage(img, 0, 0, WIDTH, HEIGHT);
-        return;
-      }
-      const w = Math.max(COLS, Math.round(WIDTH / (1 + k * (CELL_W - 1))));
-      const h = Math.max(ROWS, Math.round(HEIGHT / (1 + k * (CELL_H - 1))));
-      const off = document.createElement("canvas");
-      off.width = w;
-      off.height = h;
-      off.getContext("2d")?.drawImage(img, 0, 0, w, h);
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(off, 0, 0, w, h, 0, 0, WIDTH, HEIGHT);
-      ctx.imageSmoothingEnabled = true;
-      return;
-    }
+    // The photo is the ground every frame; the scan paints over it.
+    ctx.drawImage(img, 0, 0, WIDTH, HEIGHT);
+    if (t < HOLD) return;
 
-    // Stages 2 and 3, cell by cell on a clean ground: a grey block until the
-    // cell flips, flickering noise until it settles, then its line of code.
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
     // Canvas font strings don't resolve CSS variables, and the mono family is
     // a next/font-generated name — so read what the element computed to.
     ctx.font = `${FONT}px ${getComputedStyle(canvas).fontFamily}`;
@@ -180,19 +165,27 @@ export default function Portrait({ alt }: { alt: string }) {
     const tick = Math.floor(t * 20);
 
     gridRef.current.forEach((g, n) => {
+      if (t < g.flipAt) return; // still photo
       const x = (n % COLS) * CELL_W;
       const y = Math.floor(n / COLS) * CELL_H;
-      if (t < g.flipAt) {
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = `rgb(${g.lum},${g.lum},${g.lum})`;
-        ctx.fillRect(x, y, CELL_W, CELL_H);
+      // Paper over the photo: fades in across the flicker, solid once settled,
+      // so the image dissolves under the glyphs instead of switching off.
+      const k = Math.min(1, (t - g.flipAt) / FLICKER);
+      ctx.globalAlpha = ease(k);
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, CELL_W, CELL_H);
+      if (t < g.settleAt) {
+        // Noise is inked a little darker than the cell will settle at, so the
+        // front reads as a bright edge of activity, then calms down.
+        ctx.globalAlpha = Math.max(0.35, g.alpha);
+        ctx.fillStyle = ink;
+        ctx.fillText(NOISE[Math.floor(rand(n * 31 + tick) * NOISE.length)], x, y);
         return;
       }
       if (g.alpha === 0) return;
       ctx.globalAlpha = g.alpha;
       ctx.fillStyle = ink;
-      const char = t < g.settleAt ? NOISE[Math.floor(rand(n * 31 + tick) * NOISE.length)] : g.char;
-      ctx.fillText(char, x, y);
+      ctx.fillText(g.char, x, y);
     });
     ctx.globalAlpha = 1;
   }, []);
