@@ -34,6 +34,9 @@ const TRAVEL = 1.0;
 // another reads as travel when it accelerates away and settles in.
 const TRAVEL_EASE = [0.65, 0, 0.35, 1] as const;
 
+// Per document load: reset by a refresh, kept across in-app navigation.
+let introPlayed = false;
+
 type Piece = { x: MotionValue<number>; y: MotionValue<number>; scale: MotionValue<number> };
 
 function usePiece(): Piece {
@@ -70,10 +73,9 @@ export default function About() {
   /* Under reduced motion, or when the page opens already scrolled (a reload
      mid-page, hero not in view to watch), go straight to the corners. */
   useLayoutEffect(() => {
-    // Also skipped on a repeat visit this session (back from a legal page, a
-    // reload): the intro is a first impression, not a toll on every load.
-    const skip = reducedMotion || window.scrollY > 0 || !!sessionStorage.getItem("intro-seen");
-    sessionStorage.setItem("intro-seen", "1");
+    // Also skipped when coming back to home from another page of the site:
+    // the flag lives in the module, so a reload or new tab plays it again.
+    const skip = reducedMotion || window.scrollY > 0 || introPlayed;
     const pieces = [name, copy, cta];
     const refs = [nameRef, copyRef, ctaRef];
     let controls: { stop: () => void }[] = [];
@@ -81,6 +83,9 @@ export default function About() {
     // Both paths go through the timer: a state change made synchronously in
     // the effect body would cascade a second render before first paint.
     const timer = window.setTimeout(() => {
+      // Set here, not in the effect body: Strict Mode runs the effect twice
+      // in dev, and the first run's timer is cleared before it fires.
+      introPlayed = true;
       if (skip) {
         setPhase("corners");
         return;

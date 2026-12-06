@@ -54,12 +54,12 @@ export default function Navigation() {
   const [pastHero, setPastHero] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [atFooter, setAtFooter] = useState(false);
-  // Repeat visit in this session: About.tsx skips the intro, so the bar
-  // doesn't wait for it. Not rendered into markup, so no hydration mismatch.
+  // The bar lives in the layout, so this runs once per page load: the same
+  // load on which About.tsx plays its intro. Only the home hero has one; a
+  // sub-page opened directly shows the bar straight away. Not rendered into
+  // markup, so no hydration mismatch.
   const [introDelay] = useState(() =>
-    // Only the home hero has an intro; a sub-page opened directly shows the
-    // bar straight away.
-    typeof window !== "undefined" && (location.pathname !== "/" || sessionStorage.getItem("intro-seen")) ? 0 : 1.4
+    typeof window !== "undefined" && location.pathname !== "/" ? 0 : 1.4
   );
 
   // Escape or a tap anywhere outside the bar closes the mobile menu.
