@@ -40,8 +40,3 @@ export function scrollToTop() {
   }
 }
 
-/** Freezes the page under a modal; the modal's own scroller opts out with data-lenis-prevent. */
-export function lockScroll(locked: boolean) {
-  if (locked) _lenis?.stop();
-  else _lenis?.start();
-}

@@ -4,7 +4,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { SectionHeader, Reveal } from "@/components/Section";
 import Portrait from "@/components/Portrait";
 
-export default function AboutMe() {
+export default function AboutMe({ as = "h2" }: { as?: "h1" | "h2" }) {
   const { t } = useLanguage();
 
   /* Editorial lead: the whole opening paragraph set large, with only its first
@@ -22,7 +22,7 @@ export default function AboutMe() {
     // container, and the pinned portrait would stick to it instead of the
     // viewport — i.e. never stick.
     <section id="about" className="py-20 md:py-24 relative overflow-x-clip bg-bg">
-      <SectionHeader word={t.about.title} />
+      <SectionHeader word={t.about.title} as={as} />
 
       <div className="px-6 md:px-16">
         {/* Story left, portrait right and pinned beside it, so the photo turns

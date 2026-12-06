@@ -3,6 +3,8 @@ import { Fraunces, Inter, DM_Mono } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import SmoothScroll from "@/components/SmoothScroll";
+import Navigation from "@/components/Navigation";
+import Footer from "@/components/Footer";
 import { Analytics } from "@vercel/analytics/react";
 
 const fraunces = Fraunces({
@@ -64,7 +66,8 @@ const DESCRIPTION =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: TITLE,
+  // Sub-pages set a short title ("Servicios y precios") and get the name appended.
+  title: { default: TITLE, template: "%s — Marcin Chrzuszcz" },
   description: DESCRIPTION,
   alternates: {
     canonical: SITE_URL,
@@ -104,7 +107,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <LanguageProvider>
           <SmoothScroll>
-            {children}
+            {/* Shared by every route, so the bar and footer don't remount on
+                navigation (Navigation observes the footer element once). */}
+            <Navigation />
+            <main>{children}</main>
+            <Footer />
           </SmoothScroll>
         </LanguageProvider>
         <Analytics />

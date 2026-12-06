@@ -107,11 +107,15 @@ function useFitToWidth(word: string) {
 /** Full-bleed lowercase wordmark, with an optional supporting line set to the right. */
 export function SectionHeader({
   word,
+  as = "h2",
   children,
 }: {
   word: string;
+  /** h1 when the section is the page (a sub-page), h2 when it is one of several. */
+  as?: "h1" | "h2";
   children?: React.ReactNode;
 }) {
+  const Heading = as === "h1" ? m.h1 : m.h2;
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
   const wordRef = useFitToWidth(word);
@@ -131,7 +135,7 @@ export function SectionHeader({
             off "mí" and the descender off "proceso". The reveal below is a
             fade plus 20px — it never needed a mask to read. */}
         <div ref={ref}>
-          <m.h2
+          <Heading
             ref={wordRef}
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -143,7 +147,7 @@ export function SectionHeader({
             className="w-fit text-[16vw] font-bold text-text tracking-tighter leading-none lowercase whitespace-nowrap -mb-[0.15em]"
           >
             {word}
-          </m.h2>
+          </Heading>
         </div>
       </div>
 

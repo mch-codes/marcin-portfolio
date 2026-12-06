@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { m, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import type { Language } from "@/lib/translations";
@@ -46,6 +48,8 @@ function LangToggle({ className = "" }: { className?: string }) {
 
 export default function Navigation() {
   const { t } = useLanguage();
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [pastHero, setPastHero] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -53,7 +57,9 @@ export default function Navigation() {
   // Repeat visit in this session: About.tsx skips the intro, so the bar
   // doesn't wait for it. Not rendered into markup, so no hydration mismatch.
   const [introDelay] = useState(() =>
-    typeof window !== "undefined" && sessionStorage.getItem("intro-seen") ? 0 : 1.4
+    // Only the home hero has an intro; a sub-page opened directly shows the
+    // bar straight away.
+    typeof window !== "undefined" && (location.pathname !== "/" || sessionStorage.getItem("intro-seen")) ? 0 : 1.4
   );
 
   // Escape or a tap anywhere outside the bar closes the mobile menu.
@@ -94,13 +100,25 @@ export default function Navigation() {
     return () => io.disconnect();
   }, []);
 
+  // Each item is its own page, except "cómo trabajo": it lives only on home,
+  // and a page repeating those four cards would just be a copy.
   const navLinks = [
-    { label: t.nav.projects, id: "projects" },
-    { label: t.nav.services, id: "services" },
-    { label: t.nav.process, id: "process" },
-    { label: t.nav.about, id: "about" },
-    { label: t.nav.contact, id: "contact" },
+    { label: t.nav.projects, href: "/proyectos" },
+    { label: t.nav.services, href: "/servicios" },
+    { label: t.nav.process, href: "/#process" },
+    { label: t.nav.about, href: "/sobre-mi" },
+    { label: t.nav.contact, href: "/contacto" },
   ];
+
+  /** Already on home, the in-page link scrolls with Lenis (and moves focus)
+      rather than letting the router jump. Everything else is a plain Link. */
+  const onNavClick = (e: React.MouseEvent, href: string) => {
+    setMenuOpen(false);
+    if (isHome && href.startsWith("/#")) {
+      e.preventDefault();
+      scrollToSection(href.slice(2));
+    }
+  };
 
   const showBadge = pastHero && !atFooter;
 
@@ -160,18 +178,31 @@ export default function Navigation() {
             that the monogram is gone. Left to auto-placement the nav would fall
             into column 1 and the centring would collapse. */}
 
+        {/* Home link, on sub-pages only: on home the hero already sets the
+            name at full size, so it would be the same word twice. */}
+        {!isHome && (
+          <Link
+            href="/"
+            className={`col-start-1 justify-self-start text-xl font-black tracking-tighter text-text ${FOCUS_RING}`}
+          >
+            Marcin
+          </Link>
+        )}
+
         {/* Desktop nav — the middle column. Collapses to zero width below md,
             leaving the two side columns to behave as a plain split bar. */}
         <nav className="col-start-2 hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
-            <a
-              key={link.id}
-              href={`#${link.id}`}
-              onClick={(e) => { e.preventDefault(); scrollToSection(link.id); }}
-              className={`${NAV_ITEM} text-text`}
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={(e) => onNavClick(e, link.href)}
+              aria-current={pathname === link.href ? "page" : undefined}
+              // The current page keeps its underline drawn.
+              className={`${NAV_ITEM} text-text ${pathname === link.href ? "after:scale-x-100" : ""}`}
             >
               {link.label}
-            </a>
+            </Link>
           ))}
           <LangToggle />
         </nav>
@@ -211,14 +242,15 @@ export default function Navigation() {
           >
             <nav className="flex flex-col px-6 md:px-16 py-4 gap-4">
               {navLinks.map((link) => (
-                <a
-                  key={link.id}
-                  href={`#${link.id}`}
-                  onClick={(e) => { e.preventDefault(); scrollToSection(link.id); setMenuOpen(false); }}
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={(e) => onNavClick(e, link.href)}
+                  aria-current={pathname === link.href ? "page" : undefined}
                   className={`text-text text-base font-semibold lowercase py-1 border-b border-border last:border-0 text-left ${FOCUS_RING}`}
                 >
                   {link.label}
-                </a>
+                </Link>
               ))}
             </nav>
           </m.div>

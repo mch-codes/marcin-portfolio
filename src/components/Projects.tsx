@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useState } from "react";
 import { m, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import { SectionHeader, Reveal } from "@/components/Section";
-import { lockScroll } from "@/lib/scroll";
 
 const oidooStack = ["Next.js", "TypeScript", "Supabase", "Vercel"];
 const freelanceStack = ["Next.js", "TypeScript", "Tailwind"];
@@ -39,6 +39,8 @@ const phone = (name: string) => ({ src: `/${name}-screenshot.webp`, width: 390, 
 type Shot = ReturnType<typeof desktop>;
 
 type ProjectCard = {
+  /** Anchor on /proyectos, so a row on the home list lands on its story. */
+  slug: string;
   tag: string;
   status?: string;
   title: string;
@@ -53,7 +55,9 @@ type ProjectCard = {
   gallery: Shot[];
 };
 
-export default function Projects() {
+/** `full`: the /proyectos page — every project as a case study, the wordmark
+    as the page's h1. Otherwise the home list, which links into that page. */
+export default function Projects({ full = false }: { full?: boolean }) {
   const { t } = useLanguage();
 
   // almenos1minuto leads, then Hebras — client work before product. Oidoo closes as credibility rather than as
@@ -62,6 +66,7 @@ export default function Projects() {
     {
       tag: t.projects.client_tag,
       status: t.projects.oidoo_status,
+      slug: "almenos1minuto",
       title: t.projects.almenos_name,
       desc: t.projects.almenos_desc,
       stack: freelanceStack,
@@ -81,6 +86,7 @@ export default function Projects() {
     {
       tag: t.projects.client_tag,
       status: t.projects.oidoo_status,
+      slug: "hebras",
       title: t.projects.hebras_name,
       desc: t.projects.hebras_desc,
       stack: freelanceStack,
@@ -95,6 +101,7 @@ export default function Projects() {
     {
       tag: t.projects.oidoo_tag,
       status: t.projects.oidoo_status,
+      slug: "oidoo",
       title: t.projects.oidoo_name,
       desc: t.projects.oidoo_tagline,
       stack: oidooStack,
@@ -107,17 +114,32 @@ export default function Projects() {
     },
   ];
 
-  const [open, setOpen] = useState<ProjectCard | null>(null);
-
   return (
     <section id="projects" className="pt-20 md:pt-24 pb-20 md:pb-24 relative">
-      <SectionHeader word={t.projects.headline} />
+      <SectionHeader word={t.projects.headline} as={full ? "h1" : "h2"} />
 
       <div className="px-6 md:px-16">
-        <ProjectIndex projects={projects} onOpen={setOpen} />
+        {full ? (
+          <div className="mt-24 md:mt-32 flex flex-col gap-24 md:gap-32">
+            {projects.map((p, i) => (
+              <ProjectStory key={p.slug} project={p} first={i === 0} />
+            ))}
+          </div>
+        ) : (
+          <>
+            <ProjectIndex projects={projects} />
+            {/* Home no longer carries prices, so the work points to them. */}
+            <div className="mt-10 flex flex-wrap gap-x-10 gap-y-2">
+              <Link href="/proyectos" className="inline-flex items-center gap-1.5 py-2.5 text-base font-semibold underline-offset-4 hover:underline">
+                {t.projects.all_cta} <span aria-hidden>&rarr;</span>
+              </Link>
+              <Link href="/servicios" className="inline-flex items-center gap-1.5 py-2.5 text-base font-semibold underline-offset-4 hover:underline">
+                {t.projects.services_cta} <span aria-hidden>&rarr;</span>
+              </Link>
+            </div>
+          </>
+        )}
       </div>
-
-      {open && <ProjectModal project={open} onClose={() => setOpen(null)} />}
     </section>
   );
 }
@@ -132,7 +154,7 @@ export default function Projects() {
  * instead. Hover follows the site rule: the list dims to muted and the row
  * under the cursor stays at full text.
  */
-function ProjectIndex({ projects, onOpen }: { projects: ProjectCard[]; onOpen: (p: ProjectCard) => void }) {
+function ProjectIndex({ projects }: { projects: ProjectCard[] }) {
   const reducedMotion = useReducedMotion();
   const [active, setActive] = useState<number | null>(null);
 
@@ -180,31 +202,30 @@ function ProjectIndex({ projects, onOpen }: { projects: ProjectCard[]; onOpen: (
                 <p className="font-mono text-xs uppercase tracking-widest text-muted">
                   {p.tag}
                 </p>
-                {/* The button carries the row's hit area (after:inset-0), so the
-                    heading stays a real h3 — a button can't hold one.
+                {/* The link carries the row's hit area (after:inset-0), so the
+                    heading stays a real h3 around it.
                     Sized in vw between two caps per layout: "almenos1minuto"
                     is 14 characters and has to fit a 390px phone, the md
                     column at 768px and the xl column at 1280px. */}
                 <h3 className="mt-2 text-[clamp(1.75rem,8.5vw,3.75rem)] md:text-[clamp(2.5rem,6vw,3.75rem)] xl:text-[clamp(2.5rem,4vw,3.75rem)] font-bold tracking-tighter leading-none">
-                  {/* The slide lives on the inner span, not the button: a
-                      transform would make the button the containing block
+                  {/* The slide lives on the inner span, not the link: a
+                      transform would make the link the containing block
                       for its own ::after and shrink the hit area to the name. */}
-                  <button
-                    type="button"
-                    onClick={() => onOpen(p)}
+                  <Link
+                    href={`/proyectos#${p.slug}`}
                     className="text-left after:absolute after:inset-0 cursor-pointer focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent"
                   >
                     <span className="inline-block transition-transform duration-500 ease-out group-hover:translate-x-3 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
                       {p.title}
                     </span>
-                  </button>
+                  </Link>
                 </h3>
               </div>
 
               <p className="mt-4 xl:mt-0 md:col-start-1 md:row-start-2 xl:col-start-auto xl:row-start-auto text-sm text-muted leading-relaxed max-w-md">{p.desc}</p>
 
               {/* Lifted above the row's hit area so it goes to the live site
-                  rather than opening the gallery. Leads by size and weight. */}
+                  rather than to the case study. Leads by size and weight. */}
               <a
                 href={p.demoUrl}
                 target="_blank"
@@ -261,93 +282,83 @@ function ProjectIndex({ projects, onOpen }: { projects: ProjectCard[]; onOpen: (
   );
 }
 
-function ProjectModal({ project: p, onClose }: { project: ProjectCard; onClose: () => void }) {
+/**
+ * One project on /proyectos: what it is, the screenshots, and who it was for,
+ * what I did and with what. Same content the home list used to open in a
+ * dialog, laid out on the page so it can be linked to and read in full.
+ */
+function ProjectStory({ project: p, first }: { project: ProjectCard; first: boolean }) {
   const { t } = useLanguage();
-  const ref = useRef<HTMLDialogElement>(null);
-
-  // Native <dialog>: showModal() brings the backdrop, Esc, focus trapping and
-  // the inert page for free. Lenis gets stopped so the page behind stays put.
-  useEffect(() => {
-    ref.current?.showModal();
-    lockScroll(true);
-    return () => lockScroll(false);
-  }, []);
 
   return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      // A click on the dialog element itself (not its content) is the backdrop.
-      onClick={(e) => e.target === e.currentTarget && ref.current?.close()}
-      aria-label={p.title}
-      className="m-0 md:m-auto w-full max-w-none h-full max-h-none md:max-w-5xl md:h-auto md:max-h-[90vh] bg-bg text-text backdrop:bg-black/70 overscroll-contain"
-    >
-      <div data-lenis-prevent className="h-full md:max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 md:px-10 py-4 bg-bg border-b border-border">
-          <div>
-            <p className="text-xs font-mono tracking-widest text-muted uppercase">
-              {p.tag}
-              {p.status ? ` · ${p.status}` : ""}
-            </p>
-            <h3 className="mt-1 text-xl md:text-2xl font-bold tracking-tight">{p.title}</h3>
-          </div>
-          <button
-            type="button"
-            onClick={() => ref.current?.close()}
-            className="shrink-0 whitespace-nowrap min-h-[44px] px-3 text-sm font-medium text-muted hover:text-text transition-colors cursor-pointer"
-          >
-            {t.projects.close} ✕
-          </button>
-        </div>
+    // scroll-mt clears the fixed header when /proyectos#slug is opened.
+    <article id={p.slug} className="scroll-mt-24 border-t border-border pt-10">
+      <Reveal>
+        <p className="font-mono text-xs uppercase tracking-widest text-muted">
+          {p.tag}
+          {p.status ? ` · ${p.status}` : ""}
+        </p>
+        <h2 className="mt-2 text-[clamp(1.75rem,8.5vw,3.75rem)] md:text-[clamp(2.5rem,6vw,3.75rem)] font-bold tracking-tighter leading-none">
+          {p.title}
+        </h2>
+        <p className="mt-4 max-w-xl text-base md:text-lg text-muted leading-relaxed">{p.desc}</p>
+      </Reveal>
 
-        {/* Swipe on touch, shift-wheel or trackpad on desktop. Every shot is
-            the same height, so the phone one sits in the row as a phone. */}
-        <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory px-6 md:px-10 py-6 scroll-px-6 md:scroll-px-10">
-          {p.gallery.map((shot, i) => (
-            <Image
+      {/* Every cell the same 16:10 box: desktop shots fill it, the phone shot
+          sits inside it on the card grey, so the grid stays even. */}
+      <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+        {p.gallery.map((shot, i) => {
+          const isPhone = shot.width < shot.height;
+          return (
+            <div
               key={shot.src}
-              src={shot.src}
-              alt={`${p.title} — ${i + 1}/${p.gallery.length}`}
-              width={shot.width}
-              height={shot.height}
-              sizes="(max-width: 768px) 90vw, 40rem"
-              className="snap-start shrink-0 h-56 sm:h-72 md:h-80 w-auto border border-border"
-            />
-          ))}
-        </div>
+              className={`relative aspect-[16/10] overflow-hidden border border-border ${isPhone ? "bg-card" : ""}`}
+            >
+              <Image
+                src={shot.src}
+                alt={`${p.title} — ${i + 1}/${p.gallery.length}`}
+                fill
+                sizes="(max-width: 639px) 100vw, 50vw"
+                // The page's first shot is its largest paint: don't lazy-load it.
+                loading={first && i === 0 ? "eager" : undefined}
+                className={isPhone ? "object-contain py-4" : "object-cover object-top"}
+              />
+            </div>
+          );
+        })}
+      </div>
 
-        <dl className="px-6 md:px-10 pb-8 grid gap-5 md:grid-cols-[10rem_1fr] md:gap-x-8 text-base leading-relaxed">
-          <dt className="text-xs font-mono tracking-widest text-muted uppercase md:pt-1">{t.projects.for_label}</dt>
-          <dd className="-mt-3 md:mt-0">{p.forWho}</dd>
-          <dt className="text-xs font-mono tracking-widest text-muted uppercase md:pt-1">{t.projects.built_label}</dt>
-          <dd className="-mt-3 md:mt-0">{p.built}</dd>
-          <dt className="text-xs font-mono tracking-widest text-muted uppercase md:pt-1">{t.projects.stack_label}</dt>
-          <dd className="-mt-3 md:mt-0">{p.stack.join(" · ")}</dd>
-        </dl>
+      <dl className="mt-10 grid gap-5 md:grid-cols-[10rem_1fr] md:gap-x-8 max-w-4xl text-base leading-relaxed">
+        <dt className="text-xs font-mono tracking-widest text-muted uppercase md:pt-1">{t.projects.for_label}</dt>
+        <dd className="-mt-3 md:mt-0">{p.forWho}</dd>
+        <dt className="text-xs font-mono tracking-widest text-muted uppercase md:pt-1">{t.projects.built_label}</dt>
+        <dd className="-mt-3 md:mt-0">{p.built}</dd>
+        <dt className="text-xs font-mono tracking-widest text-muted uppercase md:pt-1">{t.projects.stack_label}</dt>
+        <dd className="-mt-3 md:mt-0">{p.stack.join(" · ")}</dd>
+      </dl>
 
-        <div className="px-6 md:px-10 pb-10 flex items-center gap-6">
+      <div className="mt-8 flex items-center gap-6">
+        <a
+          href={p.demoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 py-2.5 text-base font-semibold underline-offset-4 hover:underline"
+        >
+          {p.demoLabel}
+          <ArrowUpRight />
+        </a>
+        {p.githubUrl && (
           <a
-            href={p.demoUrl}
+            href={p.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-text transition-colors duration-200"
+            className="p-2.5 text-muted hover:text-text transition-colors"
+            aria-label={`${p.title} — GitHub`}
           >
-            {p.demoLabel}
-            <ArrowUpRight />
+            <GitHubIcon />
           </a>
-          {p.githubUrl && (
-            <a
-              href={p.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted hover:text-text transition-colors"
-              aria-label={`${p.title} — GitHub`}
-            >
-              <GitHubIcon />
-            </a>
-          )}
-        </div>
+        )}
       </div>
-    </dialog>
+    </article>
   );
 }

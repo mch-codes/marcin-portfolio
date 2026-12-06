@@ -60,7 +60,7 @@ function InputField({
   );
 }
 
-export default function Contact() {
+export default function Contact({ as = "h2" }: { as?: "h1" | "h2" }) {
   const { t } = useLanguage();
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
@@ -77,7 +77,7 @@ export default function Contact() {
 
   return (
     <section id="contact" className="py-20 md:py-24 relative">
-      <SectionHeader word={t.contact.title} />
+      <SectionHeader word={t.contact.title} as={as} />
 
       <div className="px-6 md:px-16">
         {/* The form is the only thing in this section now, so it is a single

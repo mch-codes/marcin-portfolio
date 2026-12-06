@@ -132,7 +132,7 @@ function LineItemGroup({ heading, items, delay }: { heading: string; items: Line
   );
 }
 
-export default function Services() {
+export default function Services({ as = "h2" }: { as?: "h1" | "h2" }) {
   const { t } = useLanguage();
 
   // Technical SEO ships with every tier, so it's appended here once rather
@@ -149,7 +149,7 @@ export default function Services() {
     // flicking to an I-beam over every line of type. The CTA is an <a>, which
     // has its own cursor rule, so it still gets the hand.
     <section id="services" className="py-20 md:py-24 relative overflow-hidden cursor-default">
-      <SectionHeader word={t.services.title} />
+      <SectionHeader word={t.services.title} as={as} />
 
       <div className="px-6 md:px-16">
         {/* Three tiers now instead of four — Maintenance and the former

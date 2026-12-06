@@ -21,10 +21,6 @@ export const translations = {
       languages: "Idiomas: Polaco (nativo) · Español (B2) · Inglés (B2)",
       cta_primary: "Cuéntame tu proyecto",
     },
-    midcta: {
-      text: "¿Quieres algo así para tu negocio? Hablemos.",
-      button: "Cuéntame tu proyecto",
-    },
     services: {
       title: "Servicios",
       card1_title: "Landing page",
@@ -96,7 +92,8 @@ export const translations = {
       almenos_name: "almenos1minuto",
       // The modal behind each card: who it was for, what I actually built.
       open_cta: "Ver capturas",
-      close: "Cerrar",
+      all_cta: "Ver todos los proyectos",
+      services_cta: "Ver servicios y precios",
       for_label: "Para quién",
       built_label: "Qué hice",
       stack_label: "Tecnología",
@@ -237,10 +234,6 @@ export const translations = {
       languages: "Languages: Polish (native) · Spanish (B2) · English (B2)",
       cta_primary: "Tell me about your project",
     },
-    midcta: {
-      text: "Want something like this for your business? Let's talk.",
-      button: "Tell me about your project",
-    },
     services: {
       title: "Services",
       card1_title: "Landing page",
@@ -306,7 +299,8 @@ export const translations = {
       hebras_desc: "A handmade crochet brand in Madrid. The catalogue of pieces leads: big photo, clear price, nothing in the way.",
       almenos_name: "almenos1minuto",
       open_cta: "See screenshots",
-      close: "Close",
+      all_cta: "See all projects",
+      services_cta: "See services and pricing",
       for_label: "For",
       built_label: "What I built",
       stack_label: "Stack",
