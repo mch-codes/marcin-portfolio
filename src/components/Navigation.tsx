@@ -247,7 +247,8 @@ export default function Navigation() {
                   href={link.href}
                   onClick={(e) => onNavClick(e, link.href)}
                   aria-current={pathname === link.href ? "page" : undefined}
-                  className={`text-text text-base font-semibold lowercase py-1 border-b border-border last:border-0 text-left ${FOCUS_RING}`}
+                  // Current page underlined, same cue as the desktop bar.
+                  className={`text-text text-base font-semibold lowercase py-1 border-b border-border last:border-0 text-left ${pathname === link.href ? "underline underline-offset-4" : ""} ${FOCUS_RING}`}
                 >
                   {link.label}
                 </Link>

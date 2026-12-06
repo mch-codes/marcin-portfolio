@@ -68,6 +68,7 @@ export const translations = {
       seo_feature: "SEO técnico incluido (metadatos, sitemap, Open Graph)",
       delivery_label: "Entrega típica:",
       terms: "Precios sin IVA. Pago: 50% al inicio, 50% a la entrega. Incluye 2 rondas de revisiones.",
+      proof_cta: "Ver proyectos",
       cta_text: "Cuéntame qué necesitas. Respondo en 24h, sin compromiso.",
       cta_button: "Hablemos",
       /* Dropped into the contact form's message box when a card is clicked.
@@ -149,7 +150,6 @@ export const translations = {
     legalPage: {
       title: "Aviso legal",
       updated: "Última actualización: julio de 2026",
-      back: "← Volver al inicio",
       sections: [
         {
           heading: "1. Datos identificativos",
@@ -181,7 +181,6 @@ export const translations = {
     privacyPage: {
       title: "Política de privacidad",
       updated: "Última actualización: octubre de 2026",
-      back: "← Volver al inicio",
       sections: [
         {
           heading: "1. Responsable del tratamiento",
@@ -280,6 +279,7 @@ export const translations = {
       seo_feature: "Technical SEO included (metadata, sitemap, Open Graph)",
       delivery_label: "Typical delivery:",
       terms: "Prices exclude VAT. Payment: 50% upfront, 50% on delivery. Includes 2 revision rounds.",
+      proof_cta: "See the work",
       cta_text: "Tell me what you need. I reply within 24h, no commitment.",
       cta_button: "Let's talk",
       pick_message: "Hi, I'm interested in the {service} service.",
@@ -356,7 +356,6 @@ export const translations = {
     legalPage: {
       title: "Legal notice",
       updated: "Last updated: July 2026",
-      back: "← Back to home",
       sections: [
         {
           heading: "1. Identification details",
@@ -383,7 +382,6 @@ export const translations = {
     privacyPage: {
       title: "Privacy policy",
       updated: "Last updated: October 2026",
-      back: "← Back to home",
       sections: [
         {
           heading: "1. Data controller",

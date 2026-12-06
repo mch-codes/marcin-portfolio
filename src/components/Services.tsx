@@ -1,6 +1,7 @@
 "use client";
 
 import { m } from "framer-motion";
+import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { SectionHeader, Reveal, CTA, HAIRLINE_WIPE } from "@/components/Section";
 import { scrollToSection } from "@/lib/scroll";
@@ -175,8 +176,12 @@ export default function Services({ as = "h2" }: { as?: "h1" | "h2" }) {
 
         {/* Terms for everything above: same mono/muted voice as the line-item
             headings, on the same rail. */}
-        <Reveal delay={0.25} className="mt-8 mx-auto max-w-5xl">
+        <Reveal delay={0.25} className="mt-8 mx-auto max-w-5xl flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
           <p className="font-mono text-xs text-muted leading-relaxed">{t.services.terms}</p>
+          {/* Proof beside the prices: the work is what makes them credible. */}
+          <Link href="/proyectos" className="py-2.5 text-sm font-semibold text-text underline-offset-4 hover:underline">
+            {t.services.proof_cta} <span aria-hidden>&rarr;</span>
+          </Link>
         </Reveal>
 
         <m.div
