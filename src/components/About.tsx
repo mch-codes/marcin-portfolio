@@ -7,12 +7,11 @@ import { useLanguage } from "@/context/LanguageContext";
 import { scrollToSection } from "@/lib/scroll";
 import { useIsMobile, CTA, Dot } from "@/components/Section";
 
-/* "Marcin", top-left. The size lives in globals.css as
-   --name-size, capped by both width and height — see the note there. In the
-   opening stack it is set smaller so the three pieces read as one group. */
+/* "Marcin" in the opening stack. The size hangs off --name-size in
+   globals.css, capped by both width and height — see the note there. The intro
+   flies it into the nav bar, where Navigation's own link takes over. */
 const NAME_TYPE = "font-black text-text tracking-tighter leading-none";
-const NAME_SIZE = "text-(length:--name-size)";
-const NAME_SIZE_STACKED = "text-[length:calc(var(--name-size)*0.55)]";
+const NAME_SIZE = "text-[length:calc(var(--name-size)*0.55)]";
 
 /* GIVEN_TOP is an exact pixel rather than a scale step: the scale straddles the
    target (pt-16 is 83px, pt-20 is 104px against the 20.8px root) with nothing
@@ -25,7 +24,10 @@ const GIVEN_TOP = "pt-[90px]";
    (and largest-contentful) thing on screen. After HOLD, the layout switches to
    the corners and each piece is animated from where it was to where it now
    is (FLIP: measure first, switch, measure last, invert, play), all on one
-   shared curve. The nav drops in as they land (Navigation.tsx, delay 1.4s).
+   shared curve. The name is the exception: it travels into the nav bar's name
+   link and hands over to it (data-intro, globals.css). The nav drops in as
+   the travel starts (Navigation.tsx, delay = HOLD), so it is in place when
+   the name arrives.
    An earlier version hid everything until JS had measured it, which pushed
    mobile LCP to ~4s. */
 const HOLD = 0.6;
@@ -57,6 +59,9 @@ function PieceBox({ piece, boxRef, className, children }: { piece: Piece; boxRef
 export default function About() {
   const { t } = useLanguage();
   const [phase, setPhase] = useState<"stack" | "corners">("stack");
+  // The name has reached the nav bar: the hero copy hides and the nav's link
+  // shows. Already true when coming back to home, since the intro is skipped.
+  const [docked, setDocked] = useState(() => introPlayed);
   const stacked = phase === "stack";
 
   const name = usePiece();
@@ -88,6 +93,7 @@ export default function About() {
       introPlayed = true;
       if (skip) {
         setPhase("corners");
+        setDocked(true);
         return;
       }
       const first = refs.map((r) => r.current?.getBoundingClientRect());
@@ -95,10 +101,32 @@ export default function About() {
       const last = refs.map((r) => r.current?.getBoundingClientRect());
       const travel = { duration: TRAVEL, ease: TRAVEL_EASE };
 
+      // Where the nav's name link will be once the bar has dropped in. The bar
+      // is still above the viewport, so measure the link against the header,
+      // which lands at top 0. No link found: plain FLIP back to its own box.
+      const link = document.querySelector("[data-nav-name]");
+      const header = link?.closest("header");
+      let dock: { left: number; top: number; width: number; height: number } | undefined;
+      if (link && header) {
+        const lr = link.getBoundingClientRect();
+        dock = { left: lr.left, top: lr.top - header.getBoundingClientRect().top, width: lr.width, height: lr.height };
+      }
+
       controls = pieces.flatMap((p, i) => {
         const f = first[i];
         const l = last[i];
         if (!f || !l) return [];
+        if (i === 0) {
+          const t = dock ?? l;
+          p.x.set(f.left + f.width / 2 - (l.left + l.width / 2));
+          p.y.set(f.top + f.height / 2 - (l.top + l.height / 2));
+          p.scale.set(f.width / l.width);
+          return [
+            animate(p.x, t.left + t.width / 2 - (l.left + l.width / 2), { ...travel, onComplete: () => setDocked(true) }),
+            animate(p.y, t.top + t.height / 2 - (l.top + l.height / 2), travel),
+            animate(p.scale, t.width / l.width, travel),
+          ];
+        }
         // Scale about the centre (origin-center on each box), so the offset
         // is just the difference between the two centres.
         p.x.set(f.left + f.width / 2 - (l.left + l.width / 2));
@@ -134,11 +162,17 @@ export default function About() {
           the bottom-right by mt-auto. DOM order is name, copy, CTA in both, so
           a screen reader hears the name, then what's on offer, then the ask. */}
       <m.div
+        data-intro={docked ? "done" : "pending"}
         style={{ y, opacity }}
         className={`relative z-10 flex-1 flex flex-col px-6 md:px-16 ${GIVEN_TOP} pb-10 w-full ${stacked ? "items-center justify-center gap-6" : ""}`}
       >
-        <PieceBox piece={name} boxRef={nameRef} className={`origin-center ${stacked ? "self-center" : "self-start"}`}>
-          <p className={`${NAME_TYPE} ${stacked ? NAME_SIZE_STACKED : NAME_SIZE}`}>
+        {/* Hidden once docked: the nav's link is the name from then on. */}
+        <PieceBox
+          piece={name}
+          boxRef={nameRef}
+          className={`origin-center ${stacked ? "self-center" : "self-start"} ${docked ? "invisible" : ""}`}
+        >
+          <p className={`${NAME_TYPE} ${NAME_SIZE}`}>
             <Dot text="Marcin" />
           </p>
         </PieceBox>

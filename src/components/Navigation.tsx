@@ -59,7 +59,7 @@ export default function Navigation() {
   // sub-page opened directly shows the bar straight away. Not rendered into
   // markup, so no hydration mismatch.
   const [introDelay] = useState(() =>
-    typeof window !== "undefined" && location.pathname !== "/" ? 0 : 1.4
+    typeof window !== "undefined" && location.pathname !== "/" ? 0 : 0.6
   );
 
   // Escape or a tap anywhere outside the bar closes the mobile menu.
@@ -179,9 +179,12 @@ export default function Navigation() {
             into column 1 and the centring would collapse. */}
 
         {/* Home link on every page. Already on home, it scrolls back to the
-            top instead of re-navigating to the same route. */}
+            top instead of re-navigating to the same route. On home it stays
+            hidden until the hero's name has flown into its place (About.tsx,
+            rule in globals.css). */}
         <Link
           href="/"
+          data-nav-name
           onClick={(e) => {
             if (isHome) {
               e.preventDefault();

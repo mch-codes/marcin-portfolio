@@ -109,3 +109,10 @@ code, pre, kbd {
 ::-webkit-scrollbar-thumb:hover {
   background: #a1a1aa;
 }
+
+/* Home intro: the hero's "Marcin" flies into the nav bar, so the nav's own
+   link waits for it. Plain CSS, not state: the server renders the hero as
+   pending, and a sub-page has no hero, so its link shows from the start. */
+body:has([data-intro="pending"]) [data-nav-name] {
+  visibility: hidden;
+}
