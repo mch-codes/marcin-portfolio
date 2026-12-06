@@ -4,7 +4,7 @@ export const translations = {
       about: "Sobre mí",
       services: "Servicios",
       projects: "Proyectos",
-      process: "Proceso",
+      process: "Cómo trabajo",
       contact: "Contacto",
     },
     about: {
@@ -222,7 +222,7 @@ export const translations = {
       about: "About",
       services: "Services",
       projects: "Projects",
-      process: "Process",
+      process: "How I work",
       contact: "Contact",
     },
     about: {
