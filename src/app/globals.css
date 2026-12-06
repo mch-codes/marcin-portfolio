@@ -22,6 +22,11 @@
      darker end too. */
   --color-accent: #047857;
   --color-accent-light: #059669;
+  /* The brand mark: the green full stop, footnote asterisk, selection. Softer
+     than accent and only ever used on punctuation-sized marks, so it needs the
+     3:1 non-text floor rather than 4.5:1 — #3f9a68 is 3.5:1 on white. Keep it
+     rare: it reads as a signature only while it stays under ~5% of the page. */
+  --color-mark: #3f9a68;
   --color-gold: #10b981;
   /* red-700, ~5.9:1 on white — the same contrast bar the tokens above hold
      to, which is why the form's error line no longer reaches for red-400. */
@@ -87,7 +92,7 @@ code, pre, kbd {
 }
 
 ::selection {
-  background-color: rgba(4, 120, 87, 0.18);
+  background-color: color-mix(in oklab, var(--color-mark) 22%, transparent);
   color: #1e1e1e;
 }
 

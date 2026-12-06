@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/context/LanguageContext";
-import { SectionHeader, Reveal } from "@/components/Section";
+import { SectionHeader, Reveal, Dot } from "@/components/Section";
 import Portrait from "@/components/Portrait";
 
 export default function AboutMe({ as = "h2" }: { as?: "h1" | "h2" }) {
@@ -39,7 +39,7 @@ export default function AboutMe({ as = "h2" }: { as?: "h1" | "h2" }) {
                   Steps up with the column: beside the portrait it has roughly
                   half the width it had running full-bleed. */}
               <p className="text-3xl md:text-4xl xl:text-5xl font-normal leading-tight tracking-tight text-text">
-                <strong className="font-bold">{openers}</strong> {rest}
+                <strong className="font-bold">{openers}</strong> <Dot text={rest} />
               </p>
               <div className="mt-8 md:mt-10 max-w-2xl space-y-6 text-base md:text-lg font-normal text-muted leading-relaxed">
                 <p>{t.about.p2}</p>

@@ -155,7 +155,7 @@ export default function Contact({ as = "h2" }: { as?: "h1" | "h2" }) {
               <label className="flex items-start gap-3 py-2 text-xs text-muted cursor-pointer">
                 {/* 20px box inside a padded, fully clickable label row, so the
                     tap target is the whole line, not a 13px square. */}
-                <input type="checkbox" name="consent" required className="w-5 h-5 shrink-0 accent-text" />
+                <input type="checkbox" name="consent" required className="w-5 h-5 shrink-0 accent-mark" />
                 <span>
                   {t.contact.consent_pre}
                   <Link href="/politica-privacidad" className="underline underline-offset-2 hover:text-text transition-colors duration-200">

@@ -104,6 +104,32 @@ function useFitToWidth(word: string) {
   return ref;
 }
 
+/** Copy with its key word in the brand green: write it as *word* in the
+    translation. One per headline at most, and only in large type — the green
+    is 3.5:1, enough for big text but not for body copy. */
+export function Accent({ text }: { text: string }) {
+  // split with a capture group: odd indexes are the starred words.
+  return (
+    <>
+      {text.split(/\*([^*]+)\*/).map((part, i) =>
+        i % 2 ? <span key={i} className="text-mark">{part}</span> : part,
+      )}
+    </>
+  );
+}
+
+/** Text ending in the brand's green full stop. Adds the period if missing;
+    leaves a line ending in ! or ? alone. Starred key words go green too. */
+export function Dot({ text }: { text: string }) {
+  if (/[!?]$/.test(text)) return <Accent text={text} />;
+  return (
+    <>
+      <Accent text={text.replace(/\.$/, "")} />
+      <span className="text-mark">.</span>
+    </>
+  );
+}
+
 /** Full-bleed lowercase wordmark, with an optional supporting line set to the right. */
 export function SectionHeader({
   word,
@@ -148,7 +174,7 @@ export function SectionHeader({
             style={{ fontFamily: "var(--font-inter), Inter, system-ui, sans-serif" }}
             className="w-fit text-[16vw] font-bold text-text tracking-tighter leading-none lowercase whitespace-nowrap -mb-[0.15em]"
           >
-            {word}
+            <Dot text={word} />
           </Heading>
         </div>
       </div>
@@ -190,7 +216,7 @@ export function Footnote({
   return (
     <Reveal className="mt-14 md:mt-20 font-mono text-xs md:text-base text-muted leading-relaxed">
       <p className={`max-w-md ${align === "left" ? "mr-auto text-left" : "ml-auto text-right"}`}>
-        <span aria-hidden className="align-super text-text text-xl md:text-2xl leading-none -mr-0.5">*</span>
+        <span aria-hidden className="align-super text-mark text-xl md:text-2xl leading-none -mr-0.5">*</span>
         {children}
       </p>
     </Reveal>

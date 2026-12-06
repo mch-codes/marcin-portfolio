@@ -3,10 +3,9 @@
 import { m } from "framer-motion";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-import { SectionHeader, Reveal, CTA, HAIRLINE_WIPE } from "@/components/Section";
+import { SectionHeader, Reveal, CTA, HAIRLINE_WIPE, Dot } from "@/components/Section";
 import { scrollToSection } from "@/lib/scroll";
 
-const withPeriod = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
 
 type ServiceCard = { title: string; desc: string; price: string; delivery: string; features: string[] };
 type LineItem = { label: string; price: string; desc?: string };
@@ -55,7 +54,7 @@ function ServiceCardItem({ card, delay, h1Page }: { card: ServiceCard; delay: nu
     >
       <Reveal delay={delay}>
         <Title className="text-2xl font-bold text-text tracking-tight leading-tight">
-          {withPeriod(card.title)}
+          <Dot text={card.title} />
         </Title>
       </Reveal>
 

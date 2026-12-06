@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "rea
 import { flushSync } from "react-dom";
 import { useLanguage } from "@/context/LanguageContext";
 import { scrollToSection } from "@/lib/scroll";
-import { useIsMobile, CTA } from "@/components/Section";
+import { useIsMobile, CTA, Dot } from "@/components/Section";
 
 /* "Marcin", top-left. The size lives in globals.css as
    --name-size, capped by both width and height — see the note there. In the
@@ -134,7 +134,7 @@ export default function About() {
       >
         <PieceBox piece={name} boxRef={nameRef} className={`origin-center ${stacked ? "self-center" : "self-start"}`}>
           <p className={`${NAME_TYPE} ${stacked ? NAME_SIZE_STACKED : NAME_SIZE}`}>
-            Marcin
+            <Dot text="Marcin" />
           </p>
         </PieceBox>
 
@@ -164,7 +164,7 @@ export default function About() {
               className="text-xl md:text-2xl font-medium text-text text-balance"
               style={{ fontFamily: "var(--font-inter), Inter, system-ui, sans-serif" }}
             >
-              {t.about.headline}
+              <Dot text={t.about.headline} />
             </h1>
             <p className="mt-4 text-sm text-muted text-balance">{t.about.hero_sub}</p>
           </PieceBox>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/context/LanguageContext";
-import { SectionHeader, Reveal, Footnote, HAIRLINE_WIPE } from "@/components/Section";
+import { SectionHeader, Reveal, Footnote, HAIRLINE_WIPE, Dot } from "@/components/Section";
 
 type ProcessCardData = { title: string; desc: string };
 
@@ -19,7 +19,7 @@ function ProcessCardItem({ card, delay }: { card: ProcessCardData; delay: number
             lines; the fix then is grid-rows-subgrid on the cards. Only from
             md, since a single column has nothing to line up with. */}
         <h3 className="text-2xl font-bold text-text tracking-tight leading-tight max-w-xs md:min-h-[3.75rem]">
-          {card.title}
+          <Dot text={card.title} />
         </h3>
       </Reveal>
 

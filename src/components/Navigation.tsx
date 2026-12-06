@@ -7,7 +7,7 @@ import { m, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import type { Language } from "@/lib/translations";
 import { scrollToSection, scrollToTop } from "@/lib/scroll";
-import { BADGE } from "@/components/Section";
+import { BADGE, Dot } from "@/components/Section";
 
 const LANGS: Language[] = ["es", "en"];
 
@@ -185,7 +185,7 @@ export default function Navigation() {
             href="/"
             className={`col-start-1 justify-self-start text-xl font-black tracking-tighter text-text ${FOCUS_RING}`}
           >
-            Marcin
+            <Dot text="Marcin" />
           </Link>
         )}
 
