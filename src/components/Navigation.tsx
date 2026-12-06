@@ -178,16 +178,20 @@ export default function Navigation() {
             that the monogram is gone. Left to auto-placement the nav would fall
             into column 1 and the centring would collapse. */}
 
-        {/* Home link, on sub-pages only: on home the hero already sets the
-            name at full size, so it would be the same word twice. */}
-        {!isHome && (
-          <Link
-            href="/"
-            className={`col-start-1 justify-self-start text-xl font-black tracking-tighter text-text ${FOCUS_RING}`}
-          >
-            <Dot text="Marcin" />
-          </Link>
-        )}
+        {/* Home link on every page. Already on home, it scrolls back to the
+            top instead of re-navigating to the same route. */}
+        <Link
+          href="/"
+          onClick={(e) => {
+            if (isHome) {
+              e.preventDefault();
+              scrollToTop();
+            }
+          }}
+          className={`col-start-1 justify-self-start text-xl font-black tracking-tighter text-text ${FOCUS_RING}`}
+        >
+          <Dot text="Marcin" />
+        </Link>
 
         {/* Desktop nav — the middle column. Collapses to zero width below md,
             leaving the two side columns to behave as a plain split bar. */}
