@@ -40,3 +40,9 @@ export function scrollToTop() {
   }
 }
 
+
+/** Instant, no animation: for a route change, not a click. */
+export function resetScroll() {
+  if (_lenis) _lenis.scrollTo(0, { immediate: true, force: true });
+  else window.scrollTo(0, 0);
+}
