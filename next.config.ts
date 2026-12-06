@@ -43,6 +43,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
+  // AVIF first: next/image re-encodes every screenshot anyway, and AVIF comes
+  // out well under WebP at the same quality. Browsers without it get WebP.
+  images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
