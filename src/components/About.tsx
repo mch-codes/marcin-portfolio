@@ -143,7 +143,9 @@ export default function About() {
   }, [reducedMotion]);
 
   return (
-    <section id="hero" className="relative min-h-screen flex flex-col overflow-hidden">
+    <section id="hero" className="relative min-h-[85svh] md:min-h-screen flex flex-col overflow-hidden">
+      {/* 85svh on phones: the next section's title peeks in under the CTA, so
+          the empty space reads as "keep going" rather than an ending. */}
       {/* Two layouts on one column. Stack: everything centred in the flow.
           Corners: name flies into the nav bar, copy and CTA pulled out to dead
           centre together. DOM order is name, copy, CTA in both, so

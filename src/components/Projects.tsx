@@ -162,8 +162,11 @@ function ProjectIndex({ projects }: { projects: ProjectCard[] }) {
           {/* Side by side from lg, 40/60: below that the text column got
               squeezed to ~210px and "almenos1minuto" ran under the image, so
               tablets stack like phones. From xl the image caps at 28rem. */}
-          <Reveal className="relative grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-center gap-6 lg:gap-10 py-8 xl:py-10">
-            <div>
+          <Reveal className="relative grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-center lg:gap-10 py-8 xl:py-10">
+            {/* contents below lg: the text's children join the row's grid, so
+                `order` can put the screenshot straight after the title on
+                phones and tablets — the visual hook first, then the copy. */}
+            <div className="contents lg:block">
               <p className="font-mono text-xs uppercase tracking-widest text-muted">{p.tag}</p>
               {/* "almenos1minuto" is 14 characters and has to fit a 390px phone. */}
               <h3 className="mt-2 text-[clamp(1.75rem,8.5vw,3rem)] md:text-[clamp(2rem,4vw,3rem)] lg:text-[clamp(1.75rem,3vw,3rem)] font-bold tracking-tighter leading-none [overflow-wrap:anywhere]">
@@ -176,14 +179,14 @@ function ProjectIndex({ projects }: { projects: ProjectCard[] }) {
                   </span>
                 </Link>
               </h3>
-              <p className="mt-4 text-sm text-muted leading-relaxed max-w-md">{p.desc}</p>
+              <p className="order-2 lg:order-none mt-4 text-sm text-muted leading-relaxed max-w-md">{p.desc}</p>
               {/* Lifted above the row's hit area so it goes to the live site
                   rather than to the case study. */}
               <a
                 href={p.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative z-10 inline-flex items-center gap-1.5 mt-3 py-2.5 text-base font-semibold whitespace-nowrap underline-offset-4 hover:underline"
+                className="order-2 lg:order-none justify-self-start relative z-10 inline-flex items-center gap-1.5 mt-3 py-2.5 text-base font-semibold whitespace-nowrap underline-offset-4 hover:underline"
               >
                 {p.demoLabel}
                 <ArrowUpRight />
@@ -197,7 +200,7 @@ function ProjectIndex({ projects }: { projects: ProjectCard[] }) {
               height={800}
               sizes="(max-width: 1023px) 100vw, 60vw"
               loading={i === 0 ? "eager" : undefined}
-              className="w-full aspect-[16/10] object-cover object-top border border-border"
+              className="order-1 lg:order-none mt-5 lg:mt-0 w-full aspect-[16/10] object-cover object-top border border-border"
             />
           </Reveal>
         </li>

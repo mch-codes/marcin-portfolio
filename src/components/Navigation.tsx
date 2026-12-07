@@ -132,13 +132,17 @@ export default function Navigation() {
         Opaque page-bg fill with an ink ring, so no backdrop-blur — that only
         did anything under the old translucent bg. The fill matters here more
         than in the footer: this one floats over whatever is scrolling past,
-        including the full-bleed wordmarks. No hover state. */}
+        including the full-bleed wordmarks. No hover state.
+
+        A pointer shortcut only: hidden from assistive tech and the tab order,
+        because the footer carries the same control and a screen reader
+        reading the page would otherwise announce "Volver arriba" twice. */}
     <button
       onClick={scrollToTop}
-      aria-label={t.nav.top}
       title={t.nav.top}
+      aria-hidden
+      tabIndex={-1}
       inert={!showBadge}
-      aria-hidden={!showBadge}
       className={`${BADGE} fixed bottom-2 left-2 z-50 transition-opacity duration-300 ${
         showBadge ? "opacity-100" : "opacity-0 pointer-events-none"
       }`}
