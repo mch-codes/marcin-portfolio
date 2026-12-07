@@ -2,8 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { m, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import { SectionHeader, Reveal } from "@/components/Section";
 
@@ -115,12 +113,12 @@ export default function Projects({ full = false }: { full?: boolean }) {
   ];
 
   return (
-    <section id="projects" className="pt-20 md:pt-24 pb-20 md:pb-24 relative">
+    <section id="projects" className="py-12 md:py-14 relative">
       <SectionHeader word={t.projects.headline} as={full ? "h1" : "h2"} />
 
       <div className="px-6 md:px-16">
         {full ? (
-          <div className="mt-24 md:mt-32 flex flex-col gap-24 md:gap-32">
+          <div className="mt-10 md:mt-14 flex flex-col gap-14 md:gap-20">
             {projects.map((p, i) => (
               <ProjectStory key={p.slug} project={p} first={i === 0} />
             ))}
@@ -145,140 +143,63 @@ export default function Projects({ full = false }: { full?: boolean }) {
 }
 
 /**
- * The work as a typographic index: one hairline row per project, the name
- * set large, and on desktop the screenshot rides the cursor while a row is
- * hovered. Same hairline-and-mono vocabulary as the Services line items.
- *
- * The preview only appears for a real mouse (pointerType check), so touch
- * never gets a stuck image; phones get the screenshot inline in the row
- * instead. Hover follows the site rule: the list dims to muted and the row
- * under the cursor stays at full text.
+ * The work as an index: one hairline row per project, text on the left and
+ * its screenshot beside it. The screenshot is always on screen — it used to
+ * appear on desktop only as a cursor-following preview on hover, so the work
+ * itself was mostly invisible. Below md it stacks under the text.
  */
 function ProjectIndex({ projects }: { projects: ProjectCard[] }) {
-  const reducedMotion = useReducedMotion();
-  const [active, setActive] = useState<number | null>(null);
-
-  // Raw pointer position, plus a sprung copy so the image trails the cursor
-  // instead of being glued to it. Reduced motion uses the raw values.
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const spring = { stiffness: 300, damping: 30, mass: 0.6 };
-  const sx = useSpring(x, spring);
-  const sy = useSpring(y, spring);
+  const { t } = useLanguage();
 
   return (
-    <>
-      <ul
-        className="group/list mt-24 md:mt-32 border-t border-border"
-        onPointerMove={(e) => {
-          if (e.pointerType !== "mouse") return;
-          x.set(e.clientX);
-          y.set(e.clientY);
-        }}
-        onPointerLeave={() => setActive(null)}
-      >
-        {projects.map((p, i) => (
-          <li
-            key={p.title}
-            onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
-            className="group border-b border-border text-text transition-colors duration-300 group-hover/list:text-muted hover:text-text!"
-          >
-            {/* Reveal is inside the li (a ul may only hold li). Its transform
-                makes it the containing block for the button's after:inset-0,
-                which is why the row padding lives here — so the hit area is
-                the whole row. */}
-            {/* Three layouts. Phone: one column. md: name and description
-                left, link right. xl: name, description, link — below
-                1280px the fixed side columns leave the name too little room.
-                (Media queries read rem at the browser's 16px, not the 20.8px
-                root, so md/xl are the usual 768/1280.)
-                Fixed side columns so description and link line up row to row;
-                minmax(0,1fr) so a long name can't widen its row past the page. */}
-            <Reveal
-              delay={i * 0.1}
-              className="relative grid md:grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,1fr)_18rem_8rem] items-baseline md:gap-x-10 py-8 xl:py-10"
-            >
-              <div>
-                <p className="font-mono text-xs uppercase tracking-widest text-muted">
-                  {p.tag}
-                </p>
-                {/* The link carries the row's hit area (after:inset-0), so the
-                    heading stays a real h3 around it.
-                    Sized in vw between two caps per layout: "almenos1minuto"
-                    is 14 characters and has to fit a 390px phone, the md
-                    column at 768px and the xl column at 1280px. */}
-                <h3 className="mt-2 text-[clamp(1.75rem,8.5vw,3.75rem)] md:text-[clamp(2.5rem,6vw,3.75rem)] xl:text-[clamp(2.5rem,4vw,3.75rem)] font-bold tracking-tighter leading-none">
-                  {/* The slide lives on the inner span, not the link: a
-                      transform would make the link the containing block
-                      for its own ::after and shrink the hit area to the name. */}
-                  <Link
-                    href={`/proyectos#${p.slug}`}
-                    className="text-left after:absolute after:inset-0 cursor-pointer focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent"
-                  >
-                    <span className="inline-block transition-transform duration-500 ease-out group-hover:translate-x-3 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
-                      {p.title}
-                    </span>
-                  </Link>
-                </h3>
-              </div>
-
-              <p className="mt-4 xl:mt-0 md:col-start-1 md:row-start-2 xl:col-start-auto xl:row-start-auto text-sm text-muted leading-relaxed max-w-md">{p.desc}</p>
-
+    <ul className="mt-10 md:mt-14 border-t border-border">
+      {projects.map((p, i) => (
+        <li key={p.title} className="group border-b border-border text-text">
+          {/* Reveal is inside the li (a ul may only hold li). Its transform
+              makes it the containing block for the link's after:inset-0, so
+              the hit area is the whole row. minmax(0,…) so a long name can't
+              widen its row past the page. */}
+          <Reveal className="relative grid md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] md:items-center gap-6 md:gap-10 py-8 xl:py-10">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-widest text-muted">{p.tag}</p>
+              {/* "almenos1minuto" is 14 characters and has to fit a 390px phone. */}
+              <h3 className="mt-2 text-[clamp(1.75rem,8.5vw,3rem)] md:text-[clamp(2rem,4vw,3rem)] font-bold tracking-tighter leading-none">
+                <Link
+                  href={`/proyectos#${p.slug}`}
+                  className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent"
+                >
+                  <span className="inline-block transition-transform duration-500 ease-out group-hover:translate-x-3 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
+                    {p.title}
+                  </span>
+                </Link>
+              </h3>
+              <p className="mt-4 text-sm text-muted leading-relaxed max-w-md">{p.desc}</p>
               {/* Lifted above the row's hit area so it goes to the live site
-                  rather than to the case study. Leads by size and weight. */}
+                  rather than to the case study. */}
               <a
                 href={p.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative z-10 justify-self-start md:justify-self-end md:col-start-2 md:row-start-1 xl:col-start-auto xl:row-start-auto inline-flex items-center gap-1.5 mt-3 md:mt-0 py-2.5 text-base font-semibold whitespace-nowrap underline-offset-4 hover:underline"
+                className="relative z-10 inline-flex items-center gap-1.5 mt-3 py-2.5 text-base font-semibold whitespace-nowrap underline-offset-4 hover:underline"
               >
                 {p.demoLabel}
                 <ArrowUpRight />
               </a>
+            </div>
 
-              {/* Below md (phones, small tablets — touch) there's no hover to
-                  drive the preview, so the screenshot sits in the row. */}
-              <Image
-                src={p.screenshot}
-                alt=""
-                width={1280}
-                height={800}
-                sizes="(max-width: 767px) 100vw, 1px"
-                className="md:hidden mt-6 w-full aspect-[16/10] object-cover object-top"
-              />
-            </Reveal>
-          </li>
-        ))}
-      </ul>
-
-      {/* The floating preview. Fixed to the viewport and fed clientX/Y, so
-          scrolling never desyncs it; pointer-events-none so it can't steal
-          the hover from the row beneath. All three shots are mounted and
-          cross-fade, which keeps the swap instant once they've loaded. */}
-      <m.div
-        aria-hidden
-        style={{ x: reducedMotion ? x : sx, y: reducedMotion ? y : sy }}
-        className="hidden md:block pointer-events-none fixed top-0 left-0 z-40"
-      >
-        <m.div
-          initial={false}
-          animate={{ opacity: active === null ? 0 : 1, scale: active === null ? 0.9 : 1 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="relative -translate-x-1/2 -translate-y-1/2 w-[22rem] aspect-[16/10] overflow-hidden"
-        >
-          {projects.map((p, i) => (
             <Image
-              key={p.screenshot}
               src={p.screenshot}
-              alt=""
-              fill
-              sizes="22rem"
-              className={`object-cover object-top transition-opacity duration-300 ${active === i ? "opacity-100" : "opacity-0"}`}
+              alt={`${t.projects.shot_alt} ${p.title}`}
+              width={1280}
+              height={800}
+              sizes="(max-width: 767px) 100vw, 28rem"
+              loading={i === 0 ? "eager" : undefined}
+              className="w-full aspect-[16/10] object-cover object-top border border-border"
             />
-          ))}
-        </m.div>
-      </m.div>
-    </>
+          </Reveal>
+        </li>
+      ))}
+    </ul>
   );
 }
 

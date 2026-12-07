@@ -1,6 +1,5 @@
 "use client";
 
-import { m } from "framer-motion";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { SectionHeader, Reveal, CTA, HAIRLINE_WIPE, Dot } from "@/components/Section";
@@ -27,7 +26,7 @@ function pickService(title: string, template: string) {
   scrollToSection("contact");
 }
 
-function ServiceCardItem({ card, delay, h1Page }: { card: ServiceCard; delay: number; h1Page: boolean }) {
+function ServiceCardItem({ card, h1Page }: { card: ServiceCard; h1Page: boolean }) {
   // One level under the section heading: h2 on /servicios (heading is the h1).
   const Title = h1Page ? "h2" : "h3";
   const { t } = useLanguage();
@@ -38,9 +37,6 @@ function ServiceCardItem({ card, delay, h1Page }: { card: ServiceCard; delay: nu
     // allows the feature <ul> inside. The click is intercepted only to fill
     // the form and to hand the scroll to Lenis.
     //
-    // Three Reveals rather than one on the whole card: title, then body, then
-    // price. All three hang off the card's own delay, so the per-card stagger
-    // from the grid still holds.
     // h-full + mt-auto on the price: grid rows stretch, so the price line
     // sits on the same baseline across all three cards even though the
     // feature lists differ in length.
@@ -52,13 +48,13 @@ function ServiceCardItem({ card, delay, h1Page }: { card: ServiceCard; delay: nu
       }}
       className="group flex flex-col items-start text-left w-full max-w-xs h-full rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-bg"
     >
-      <Reveal delay={delay}>
+      <Reveal>
         <Title className="text-2xl font-bold text-text tracking-tight leading-tight">
           <Dot text={card.title} />
         </Title>
       </Reveal>
 
-      <Reveal delay={delay + 0.25} className="flex flex-col items-start w-full">
+      <Reveal className="flex flex-col items-start w-full">
         <p className="mt-4 text-base text-muted leading-relaxed">{card.desc}</p>
         {/* Hairline before the feature list separates the pitch sentence from
             the spec sheet — the two were reading as one paragraph before. The
@@ -79,7 +75,7 @@ function ServiceCardItem({ card, delay, h1Page }: { card: ServiceCard; delay: nu
         </ul>
       </Reveal>
 
-      <Reveal delay={delay + 0.5} className="mt-auto flex flex-col items-start w-full">
+      <Reveal className="mt-auto flex flex-col items-start w-full">
         {/* delay-100 so the two hairlines wipe top-then-bottom rather than
             firing as one block. */}
         <p className={`mt-5 pt-4 w-full flex items-baseline justify-between gap-4 border-t border-border font-mono text-sm font-semibold text-text ${HAIRLINE_WIPE} before:delay-100`}>
@@ -121,9 +117,9 @@ function LineItemRow({ item }: { item: LineItem }) {
   );
 }
 
-function LineItemGroup({ heading, items, delay }: { heading: string; items: LineItem[]; delay: number }) {
+function LineItemGroup({ heading, items }: { heading: string; items: LineItem[] }) {
   return (
-    <Reveal delay={delay} className="w-full">
+    <Reveal className="w-full">
       <p className="font-mono text-xs uppercase tracking-wider text-muted">{heading}</p>
       <ul className="mt-4">
         {items.map((item) => (
@@ -150,7 +146,7 @@ export default function Services({ as = "h2" }: { as?: "h1" | "h2" }) {
     // cursor-default so the pointer stays an arrow across the cards instead of
     // flicking to an I-beam over every line of type. The CTA is an <a>, which
     // has its own cursor rule, so it still gets the hand.
-    <section id="services" className="py-20 md:py-24 relative overflow-hidden cursor-default">
+    <section id="services" className="py-12 md:py-14 relative overflow-hidden cursor-default">
       <SectionHeader word={t.services.title} as={as} />
 
       <div className="px-6 md:px-16">
@@ -159,9 +155,9 @@ export default function Services({ as = "h2" }: { as?: "h1" | "h2" }) {
             they aren't full packages and don't need three Reveals of prose
             each. max-w-5xl / 3 cols keeps each card at roughly the same
             width it had in the old 2-col / max-w-4xl layout. */}
-        <div className="mt-24 md:mt-32 mx-auto max-w-5xl grid grid-cols-1 lg:grid-cols-3 gap-x-12 gap-y-14">
+        <div className="mt-10 md:mt-14 mx-auto max-w-5xl grid grid-cols-1 lg:grid-cols-3 gap-x-12 gap-y-14">
           {cards.map((card, i) => (
-            <ServiceCardItem key={i} card={card} delay={i * 0.2} h1Page={as === "h1"} />
+            <ServiceCardItem key={i} card={card} h1Page={as === "h1"} />
           ))}
         </div>
 
@@ -169,13 +165,13 @@ export default function Services({ as = "h2" }: { as?: "h1" | "h2" }) {
             narrowed to a single reading column so the label/price rows don't
             stretch edge-to-edge on wide screens. */}
         <div className="mt-20 md:mt-24 mx-auto max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-12">
-          <LineItemGroup heading={t.services.addons_heading} items={t.services.addons} delay={0.1} />
-          <LineItemGroup heading={t.services.maintenance_heading} items={t.services.maintenance} delay={0.2} />
+          <LineItemGroup heading={t.services.addons_heading} items={t.services.addons} />
+          <LineItemGroup heading={t.services.maintenance_heading} items={t.services.maintenance} />
         </div>
 
         {/* Terms for everything above: same mono/muted voice as the line-item
             headings, on the same rail. */}
-        <Reveal delay={0.25} className="mt-8 mx-auto max-w-5xl flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+        <Reveal className="mt-8 mx-auto max-w-5xl flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
           <p className="font-mono text-xs text-muted leading-relaxed">{t.services.terms}</p>
           {/* Proof beside the prices: the work is what makes them credible. */}
           <Link href="/proyectos" className="py-2.5 text-sm font-semibold text-text underline-offset-4 hover:underline">
@@ -183,14 +179,10 @@ export default function Services({ as = "h2" }: { as?: "h1" | "h2" }) {
           </Link>
         </Reveal>
 
-        <m.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
+        <div
           // max-w-5xl to match the rails above, so the button's left edge
           // lands on the first card's, not on the page gutter.
-          className="mt-16 md:mt-20 mx-auto max-w-5xl flex flex-wrap items-center gap-x-6 gap-y-3"
+          className="mt-10 md:mt-12 mx-auto max-w-5xl flex flex-wrap items-center gap-x-6 gap-y-3"
         >
           {/* Same jump to the form as every other CTA — a mailto: did nothing
               on a phone without a mail app set up. */}
@@ -207,7 +199,7 @@ export default function Services({ as = "h2" }: { as?: "h1" | "h2" }) {
           {/* The reassurance sits beside the button it de-risks, not across
               the page in the far gutter. */}
           <p className="font-mono text-xs text-muted leading-relaxed">{t.services.cta_text}</p>
-        </m.div>
+        </div>
       </div>
     </section>
   );

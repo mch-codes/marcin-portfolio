@@ -54,14 +54,6 @@ export default function Navigation() {
   const [pastHero, setPastHero] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [atFooter, setAtFooter] = useState(false);
-  // The bar lives in the layout, so this runs once per page load: the same
-  // load on which About.tsx plays its intro. Only the home hero has one; a
-  // sub-page opened directly shows the bar straight away. Not rendered into
-  // markup, so no hydration mismatch.
-  const [introDelay] = useState(() =>
-    typeof window !== "undefined" && location.pathname !== "/" ? 0 : 0.6
-  );
-
   // Escape or a tap anywhere outside the bar closes the mobile menu.
   useEffect(() => {
     if (!menuOpen) return;
@@ -124,7 +116,7 @@ export default function Navigation() {
 
   return (
     <>
-    {/* Floating monogram. Hidden over the hero — the hero already carries the
+    {/* Floating back-to-top. Hidden over the hero — the hero already carries the
         name at full size, so the badge there is the same word twice. It fades
         in once the first section takes over as the thing being scrolled.
         Kept mounted rather than unmounted so the fade has something to run on;
@@ -143,25 +135,24 @@ export default function Navigation() {
         including the full-bleed wordmarks. No hover state. */}
     <button
       onClick={scrollToTop}
-      aria-label="MC, back to top"
+      aria-label={t.nav.top}
+      title={t.nav.top}
       inert={!showBadge}
       aria-hidden={!showBadge}
       className={`${BADGE} fixed bottom-2 left-2 z-50 transition-opacity duration-300 ${
         showBadge ? "opacity-100" : "opacity-0 pointer-events-none"
       }`}
     >
-      MC
+      {/* An arrow, not the "MC" monogram: it has to say what it does. */}
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+        <path d="M7 12V2M3 6l4-4 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </button>
 
-    {/* Last thing on screen: the hero assembles in the centre and moves out
-        to its corners (About.tsx), and the bar drops in as they land.
-        -100% of its own height, not a nudge — it starts genuinely off the page,
-        so it needs no fade to hide the entrance. Re-time against About.tsx if
-        that sequence changes. */}
-    <m.header
-      initial={{ y: "-100%" }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, delay: introDelay, ease: [0.22, 1, 0.36, 1] }}
+    {/* On screen from the first paint, so the page never opens without its
+        header. Only the name slot waits on home: the hero's "Marcin" flies
+        into it (About.tsx, rule in globals.css). */}
+    <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${
         scrolled
           ? "bg-bg/90 backdrop-blur-xl border-border/50"
@@ -266,7 +257,7 @@ export default function Navigation() {
           </m.div>
         )}
       </AnimatePresence>
-    </m.header>
+    </header>
     </>
   );
 }

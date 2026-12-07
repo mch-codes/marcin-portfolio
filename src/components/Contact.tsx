@@ -76,7 +76,7 @@ export default function Contact({ as = "h2" }: { as?: "h1" | "h2" }) {
   }
 
   return (
-    <section id="contact" className="py-20 md:py-24 relative">
+    <section id="contact" className="py-12 md:py-14 relative">
       <SectionHeader word={t.contact.title} as={as} />
 
       <div className="px-6 md:px-16">
@@ -86,7 +86,7 @@ export default function Contact({ as = "h2" }: { as?: "h1" | "h2" }) {
             measure to stay readable. */}
         {/* role="status": the swap to the success panel, and the error line,
             are announced to screen readers rather than happening silently. */}
-        <div role="status" className="mt-24 md:mt-32 mx-auto max-w-2xl text-center">
+        <div role="status" className="mt-10 md:mt-14 mx-auto max-w-2xl text-center">
           {status === "success" ? (
             <div className="flex flex-col items-center gap-4">
               <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">

@@ -5,13 +5,10 @@ import { SectionHeader, Reveal, Footnote, HAIRLINE_WIPE, Dot } from "@/component
 
 type ProcessCardData = { title: string; desc: string };
 
-function ProcessCardItem({ card, delay }: { card: ProcessCardData; delay: number }) {
+function ProcessCardItem({ card }: { card: ProcessCardData }) {
   return (
-    // Two Reveals rather than one on the whole card: the title lands first and
-    // the body follows a beat later. Both hang off the card's own delay, so the
-    // per-card stagger from the grid still holds. Same shape as Services.
     <div className="group flex flex-col items-start text-left">
-      <Reveal delay={delay}>
+      <Reveal>
         {/* Two lines' worth of height reserved so the hairline below lands on
             the same level across the row — some titles wrap, some don't, and
             without this the rules stagger. 3.75rem = 2 × text-2xl at
@@ -23,7 +20,7 @@ function ProcessCardItem({ card, delay }: { card: ProcessCardData; delay: number
         </h3>
       </Reveal>
 
-      <Reveal delay={delay + 0.25}>
+      <Reveal>
         {/* Hairline between the step title and its body, carrying the same
             hover wipe as the Services cards. Services rules the pitch off from
             the spec sheet; here it rules the step off from what it involves. */}
@@ -48,16 +45,16 @@ export default function Process() {
   return (
     // cursor-default to match Services: an arrow across the cards rather than
     // an I-beam over every line of type.
-    <section id="process" className="py-20 md:py-24 relative overflow-hidden cursor-default">
+    <section id="process" className="py-12 md:py-14 relative overflow-hidden cursor-default">
       <SectionHeader word={t.nav.process} />
 
       <div className="px-6 md:px-16">
         {/* Capped and centred rather than run to the page gutters: each child
             inside a card is max-w-xs, so a full-width grid left a stretch of
             air to the right of every card. Change this and the caps together. */}
-        <div className="mt-24 md:mt-32 mx-auto max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-14">
-          {cards.map((card, i) => (
-            <ProcessCardItem key={card.title} card={card} delay={i * 0.2} />
+        <div className="mt-10 md:mt-14 mx-auto max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-14">
+          {cards.map((card) => (
+            <ProcessCardItem key={card.title} card={card} />
           ))}
         </div>
 

@@ -76,13 +76,13 @@ export const BADGE =
    "w" and needed a hand-tuned multiplier per section to compensate.
    text-[16vw] is only what the first paint and a no-JS render fall back to —
    kept near the fitted size at the gutters below so there is no visible jump. */
-function useFitToWidth(word: string) {
+function useFitToWidth(word: string, enabled: boolean) {
   const ref = useRef<HTMLHeadingElement>(null);
 
   useLayoutEffect(() => {
     const el = ref.current;
     const box = el?.parentElement;
-    if (!el || !box) return;
+    if (!enabled || !el || !box) return;
 
     const fit = () => {
       // Measured at a fixed 100px rather than at whatever it currently is, so
@@ -99,7 +99,7 @@ function useFitToWidth(word: string) {
     const ro = new ResizeObserver(fit);
     ro.observe(box);
     return () => ro.disconnect();
-  }, [word]);
+  }, [word, enabled]);
 
   return ref;
 }
@@ -141,38 +141,30 @@ export function SectionHeader({
   as?: "h1" | "h2";
   children?: React.ReactNode;
 }) {
-  const Heading = as === "h1" ? m.h1 : m.h2;
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
-  const wordRef = useFitToWidth(word);
+  const Heading = as;
+  const isPage = as === "h1";
+  // Only a sub-page's h1 runs full width. On home the hero's h1 carries the
+  // pitch, so the section words there sit below it in size: a fixed, quiet
+  // label rather than a slab that outshouts the offer.
+  const wordRef = useFitToWidth(word, isPage);
 
   return (
     <>
-      {/* The gutters are what size the wordmark: it fits its parent, so insetting
-          the parent is the whole knob — wider padding here, smaller type. Set
-          deeper than the body's px-6/md:px-16 so the word reads as a heading
-          rather than a full-bleed slab.
-          The padding has to live on an outer div, not on the measuring box —
-          clientWidth counts padding, so padding there would leave the fit
-          targeting the full width while drawing into a narrower box. */}
-      <div className="px-10 md:px-48">
-        {/* No overflow-hidden here. `leading-none` makes the line box 1em while
-            Inter spans ~1.21em ascender-to-descender, so a clip cut the accent
-            off "mí" and the descender off "proceso". The reveal below is a
-            fade plus 20px — it never needed a mask to read. */}
-        <div ref={ref}>
+      {/* Static: the title is readable the moment it is on screen.
+          The gutters are what size a page's wordmark: it fits its parent, so
+          insetting the parent is the whole knob. The padding lives on an outer
+          div, not the measuring box — clientWidth counts padding. */}
+      <div className={isPage ? "px-10 md:px-48" : "px-6 md:px-16"}>
+        <div>
           <Heading
             ref={wordRef}
-            // A page's h1 is its largest paint: server-rendered visible rather
-            // than held at opacity 0 until JS hydrates and runs the reveal.
-            initial={as === "h1" ? false : { opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, ease }}
             /* Inline, not a `font-sans` utility: the unlayered `h1, h2, h3` rule
                in globals.css sets Fraunces at a specificity Tailwind's layered
                utilities cannot beat. Same override the hero h1 carries. */
             style={{ fontFamily: "var(--font-inter), Inter, system-ui, sans-serif" }}
-            className="w-fit text-[16vw] font-bold text-text tracking-tighter leading-none lowercase whitespace-nowrap -mb-[0.15em]"
+            className={`w-fit font-bold text-text tracking-tighter leading-none lowercase whitespace-nowrap ${
+              isPage ? "text-[16vw] -mb-[0.15em]" : "text-3xl md:text-4xl"
+            }`}
           >
             <Dot text={word} />
           </Heading>
@@ -181,14 +173,9 @@ export function SectionHeader({
 
       {children && (
         <div className="px-6 md:px-16">
-          <m.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.15, ease }}
-            className="ml-auto max-w-md text-sm text-muted leading-relaxed md:text-xl md:text-right"
-          >
+          <p className="ml-auto max-w-md text-sm text-muted leading-relaxed md:text-xl md:text-right">
             {children}
-          </m.p>
+          </p>
         </div>
       )}
     </>
@@ -214,7 +201,7 @@ export function Footnote({
   children: React.ReactNode;
 }) {
   return (
-    <Reveal className="mt-14 md:mt-20 font-mono text-xs md:text-base text-muted leading-relaxed">
+    <Reveal className="mt-8 md:mt-12 font-mono text-xs md:text-base text-muted leading-relaxed">
       <p className={`max-w-md ${align === "left" ? "mr-auto text-left" : "ml-auto text-right"}`}>
         <span aria-hidden className="align-super text-mark text-xl md:text-2xl leading-none -mr-0.5">*</span>
         {children}
@@ -231,19 +218,17 @@ export function Footnote({
  */
 export function Reveal({
   className,
-  delay = 0,
   children,
 }: {
   className?: string;
-  /** Seconds to hold before this block fades in. Used to stagger a grid so its
-      cards land one after another; each Reveal still waits for its own
-      in-view, so a card below the fold doesn't burn its delay off-screen. */
-  delay?: number;
   children: React.ReactNode;
 }) {
   const reducedMotion = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
+  // Fires 100px *before* the block reaches the viewport, with no stagger, so
+  // the lift is already finishing as it scrolls in — never greyed-out content
+  // sitting on screen waiting for its turn. The site's one entrance effect.
+  const isInView = useInView(ref, { once: true, margin: "0px 0px 100px 0px" });
   // Server-rendered visible, so whatever is on the first screen paints with
   // the HTML instead of waiting for JS (it was the LCP on /servicios at
   // ~4s). Only a block that starts below the fold is hidden, before the
@@ -264,10 +249,10 @@ export function Reveal({
 
   useEffect(() => {
     if (!isInView) return;
-    const t = { duration: 0.7, delay: reducedMotion ? 0 : delay, ease };
+    const t = { duration: 0.5, ease };
     animate(opacity, 1, t);
     animate(y, 0, t);
-  }, [isInView, reducedMotion, delay, opacity, y]);
+  }, [isInView, opacity, y]);
 
   return (
     <m.div ref={ref} style={{ opacity, y }} className={className}>

@@ -1,11 +1,11 @@
 "use client";
 
-import { animate, m, useMotionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { animate, m, useMotionValue, useReducedMotion, type MotionValue } from "framer-motion";
 import { useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { flushSync } from "react-dom";
 import { useLanguage } from "@/context/LanguageContext";
 import { scrollToSection } from "@/lib/scroll";
-import { useIsMobile, CTA, Dot } from "@/components/Section";
+import { CTA, Dot } from "@/components/Section";
 
 /* "Marcin" in the opening stack. The size hangs off --name-size in
    globals.css, capped by both width and height — see the note there. The intro
@@ -71,9 +71,7 @@ export default function About() {
   const copyRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
 
-  const isMobile = useIsMobile();
   const reducedMotion = useReducedMotion();
-  const still = isMobile || reducedMotion;
 
   /* Under reduced motion, or when the page opens already scrolled (a reload
      mid-page, hero not in view to watch), go straight to the corners. */
@@ -144,26 +142,14 @@ export default function About() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reducedMotion]);
 
-  // Keyed to the section's own travel, not the viewport: 0 = section top at
-  // viewport top, 1 = section bottom at viewport top, so the fade can only
-  // start once everything has scrolled up into view.
-  const sectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-  const opacity = useTransform(scrollYProgress, [0.85, 1], still ? [1, 1] : [1, 0]);
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", still ? "0%" : "8%"]);
-
   return (
-    <section ref={sectionRef} id="hero" className="relative min-h-screen flex flex-col overflow-hidden">
+    <section id="hero" className="relative min-h-screen flex flex-col overflow-hidden">
       {/* Two layouts on one column. Stack: everything centred in the flow.
-          Corners: name top-left, copy pulled out to dead centre, CTA pushed to
-          the bottom-right by mt-auto. DOM order is name, copy, CTA in both, so
+          Corners: name flies into the nav bar, copy and CTA pulled out to dead
+          centre together. DOM order is name, copy, CTA in both, so
           a screen reader hears the name, then what's on offer, then the ask. */}
-      <m.div
+      <div
         data-intro={docked ? "done" : "pending"}
-        style={{ y, opacity }}
         className={`relative z-10 flex-1 flex flex-col px-6 md:px-16 ${GIVEN_TOP} pb-10 w-full ${stacked ? "items-center justify-center gap-6" : ""}`}
       >
         {/* Hidden once docked: the nav's link is the name from then on. */}
@@ -186,8 +172,8 @@ export default function About() {
         <div
           className={
             stacked
-              ? "w-full max-w-xl text-center"
-              : "absolute inset-x-0 top-1/2 -translate-y-1/2 mx-auto max-w-xl px-6 text-center"
+              ? "w-full max-w-4xl text-center"
+              : "absolute inset-x-0 top-1/2 -translate-y-1/2 mx-auto max-w-4xl px-6 text-center"
           }
         >
           <PieceBox piece={copy} boxRef={copyRef} className="origin-center">
@@ -200,24 +186,25 @@ export default function About() {
                 unlayered `h1, h2, h3` rule in globals.css sets Fraunces at a
                 specificity Tailwind's layered utilities cannot beat. */}
             <h1
-              className="text-xl md:text-2xl font-medium text-text text-balance"
+              className="text-4xl md:text-6xl font-bold tracking-tighter leading-[1.05] text-text text-balance"
               style={{ fontFamily: "var(--font-inter), Inter, system-ui, sans-serif" }}
             >
               <Dot text={t.about.headline} />
             </h1>
-            <p className="mt-4 text-sm text-muted text-balance">{t.about.hero_sub}</p>
+            <p className="mt-5 text-base md:text-lg text-muted text-balance">{t.about.hero_sub}</p>
+          </PieceBox>
+          {/* Right under the subline in both phases: the ask belongs to the
+              offer it follows, not to a corner of the screen. */}
+          <PieceBox piece={cta} boxRef={ctaRef} className="mt-8 origin-center">
+            <button type="button" onClick={() => scrollToSection("contact")} className={CTA}>
+              {t.about.cta_primary}
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+                <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
           </PieceBox>
         </div>
-
-        <PieceBox piece={cta} boxRef={ctaRef} className={`origin-center ${stacked ? "self-center" : "mt-auto self-end"}`}>
-          <button type="button" onClick={() => scrollToSection("contact")} className={CTA}>
-            {t.about.cta_primary}
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-              <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        </PieceBox>
-      </m.div>
+      </div>
     </section>
   );
 }

@@ -6,6 +6,7 @@ export const translations = {
       projects: "Proyectos",
       process: "Cómo trabajo",
       contact: "Contacto",
+      top: "Volver arriba",
     },
     about: {
       title: "Sobre mí",
@@ -85,6 +86,7 @@ export const translations = {
       oidoo_cta: "Ver web",
       client_tag: "Cliente",
       client_cta: "Ver web",
+      shot_alt: "Página de inicio de",
       hebras_name: "Hebras",
       hebras_desc: "Marca de ganchillo artesanal en Madrid. El catálogo de piezas manda: foto grande, precio claro y nada que distraiga.",
       almenos_name: "almenos1minuto",
@@ -215,6 +217,7 @@ export const translations = {
       projects: "Projects",
       process: "How I work",
       contact: "Contact",
+      top: "Back to top",
     },
     about: {
       title: "About me",
@@ -287,6 +290,7 @@ export const translations = {
       oidoo_cta: "Visit site",
       client_tag: "Client",
       client_cta: "Visit site",
+      shot_alt: "Homepage of",
       hebras_name: "Hebras",
       hebras_desc: "A handmade crochet brand in Madrid. The catalogue of pieces leads: big photo, clear price, nothing in the way.",
       almenos_name: "almenos1minuto",
