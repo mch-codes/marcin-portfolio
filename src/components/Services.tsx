@@ -146,7 +146,7 @@ export default function Services({ as = "h2" }: { as?: "h1" | "h2" }) {
     // cursor-default so the pointer stays an arrow across the cards instead of
     // flicking to an I-beam over every line of type. The CTA is an <a>, which
     // has its own cursor rule, so it still gets the hand.
-    <section id="services" className="py-12 md:py-14 relative overflow-hidden cursor-default">
+    <section id="services" className="py-8 md:py-10 relative overflow-hidden cursor-default">
       <SectionHeader word={t.services.title} as={as} />
 
       <div className="px-6 md:px-16">
@@ -155,7 +155,7 @@ export default function Services({ as = "h2" }: { as?: "h1" | "h2" }) {
             they aren't full packages and don't need three Reveals of prose
             each. max-w-5xl / 3 cols keeps each card at roughly the same
             width it had in the old 2-col / max-w-4xl layout. */}
-        <div className="mt-10 md:mt-14 mx-auto max-w-5xl grid grid-cols-1 lg:grid-cols-3 gap-x-12 gap-y-14">
+        <div className="mt-8 md:mt-10 mx-auto max-w-5xl grid grid-cols-1 lg:grid-cols-3 gap-x-12 gap-y-14">
           {cards.map((card, i) => (
             <ServiceCardItem key={i} card={card} h1Page={as === "h1"} />
           ))}

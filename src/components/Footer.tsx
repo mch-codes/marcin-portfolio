@@ -49,7 +49,7 @@ export default function Footer() {
           {/* Takes over from the floating badge, which hides itself once the
               footer is on screen — same disc, same job, so the control never
               appears twice. */}
-          <button onClick={scrollToTop} aria-label="MC, back to top" className={BADGE}>
+          <button onClick={scrollToTop} aria-label={t.nav.top} title={t.nav.top} className={BADGE}>
             MC
           </button>
           <span className="hidden sm:block w-px h-4 bg-border" />

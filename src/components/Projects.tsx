@@ -113,12 +113,12 @@ export default function Projects({ full = false }: { full?: boolean }) {
   ];
 
   return (
-    <section id="projects" className="py-12 md:py-14 relative">
+    <section id="projects" className="py-8 md:py-10 relative">
       <SectionHeader word={t.projects.headline} as={full ? "h1" : "h2"} />
 
       <div className="px-6 md:px-16">
         {full ? (
-          <div className="mt-10 md:mt-14 flex flex-col gap-14 md:gap-20">
+          <div className="mt-8 md:mt-10 flex flex-col gap-14 md:gap-20">
             {projects.map((p, i) => (
               <ProjectStory key={p.slug} project={p} first={i === 0} />
             ))}
@@ -152,18 +152,21 @@ function ProjectIndex({ projects }: { projects: ProjectCard[] }) {
   const { t } = useLanguage();
 
   return (
-    <ul className="mt-10 md:mt-14 border-t border-border">
+    <ul className="mt-8 md:mt-10 border-t border-border">
       {projects.map((p, i) => (
         <li key={p.title} className="group border-b border-border text-text">
           {/* Reveal is inside the li (a ul may only hold li). Its transform
               makes it the containing block for the link's after:inset-0, so
               the hit area is the whole row. minmax(0,…) so a long name can't
               widen its row past the page. */}
-          <Reveal className="relative grid md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] md:items-center gap-6 md:gap-10 py-8 xl:py-10">
+          {/* Side by side from lg, 40/60: below that the text column got
+              squeezed to ~210px and "almenos1minuto" ran under the image, so
+              tablets stack like phones. From xl the image caps at 28rem. */}
+          <Reveal className="relative grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-center gap-6 lg:gap-10 py-8 xl:py-10">
             <div>
               <p className="font-mono text-xs uppercase tracking-widest text-muted">{p.tag}</p>
               {/* "almenos1minuto" is 14 characters and has to fit a 390px phone. */}
-              <h3 className="mt-2 text-[clamp(1.75rem,8.5vw,3rem)] md:text-[clamp(2rem,4vw,3rem)] font-bold tracking-tighter leading-none">
+              <h3 className="mt-2 text-[clamp(1.75rem,8.5vw,3rem)] md:text-[clamp(2rem,4vw,3rem)] lg:text-[clamp(1.75rem,3vw,3rem)] font-bold tracking-tighter leading-none [overflow-wrap:anywhere]">
                 <Link
                   href={`/proyectos#${p.slug}`}
                   className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent"
@@ -192,7 +195,7 @@ function ProjectIndex({ projects }: { projects: ProjectCard[] }) {
               alt={`${t.projects.shot_alt} ${p.title}`}
               width={1280}
               height={800}
-              sizes="(max-width: 767px) 100vw, 28rem"
+              sizes="(max-width: 1023px) 100vw, 60vw"
               loading={i === 0 ? "eager" : undefined}
               className="w-full aspect-[16/10] object-cover object-top border border-border"
             />

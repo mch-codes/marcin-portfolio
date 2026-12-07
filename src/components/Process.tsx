@@ -45,14 +45,14 @@ export default function Process() {
   return (
     // cursor-default to match Services: an arrow across the cards rather than
     // an I-beam over every line of type.
-    <section id="process" className="py-12 md:py-14 relative overflow-hidden cursor-default">
+    <section id="process" className="py-8 md:py-10 relative overflow-hidden cursor-default">
       <SectionHeader word={t.nav.process} />
 
       <div className="px-6 md:px-16">
         {/* Capped and centred rather than run to the page gutters: each child
             inside a card is max-w-xs, so a full-width grid left a stretch of
             air to the right of every card. Change this and the caps together. */}
-        <div className="mt-10 md:mt-14 mx-auto max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-14">
+        <div className="mt-8 md:mt-10 mx-auto max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-14">
           {cards.map((card) => (
             <ProcessCardItem key={card.title} card={card} />
           ))}

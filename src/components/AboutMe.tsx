@@ -21,7 +21,7 @@ export default function AboutMe({ as = "h2" }: { as?: "h1" | "h2" }) {
     // overflow-x-clip, not overflow-hidden: hidden makes the section a scroll
     // container, and the pinned portrait would stick to it instead of the
     // viewport — i.e. never stick.
-    <section id="about" className="py-12 md:py-14 relative overflow-x-clip bg-bg">
+    <section id="about" className="py-8 md:py-10 relative overflow-x-clip bg-bg">
       <SectionHeader word={t.about.title} as={as} />
 
       <div className="px-6 md:px-16">
@@ -31,7 +31,7 @@ export default function AboutMe({ as = "h2" }: { as?: "h1" | "h2" }) {
             ~270px next to the portrait. The portrait is second in the DOM so a
             screen reader gets the prose first, and it stacks below for the
             same reason. */}
-        <Reveal className="mt-10 md:mt-14">
+        <Reveal className="mt-8 md:mt-10">
           <div className="flex flex-col lg:flex-row lg:items-start gap-10 lg:gap-12 xl:gap-16">
             <div className="flex-1 min-w-0">
               {/* leading-tight rather than the default: at this size the normal
