@@ -22,7 +22,7 @@ export default function AboutMe({ as = "h2" }: { as?: "h1" | "h2" }) {
     // container, and the pinned portrait would stick to it instead of the
     // viewport — i.e. never stick.
     <section id="about" className="py-8 md:py-10 relative overflow-x-clip bg-bg">
-      <SectionHeader word={t.about.title} as={as} />
+      <SectionHeader word={t.about.title} phrase={t.about.page_h1} as={as} />
 
       <div className="px-6 md:px-16">
         {/* Story left, portrait right and pinned beside it, so the photo turns

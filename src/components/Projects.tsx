@@ -114,7 +114,7 @@ export default function Projects({ full = false }: { full?: boolean }) {
 
   return (
     <section id="projects" className="py-8 md:py-10 relative">
-      <SectionHeader word={t.projects.headline} as={full ? "h1" : "h2"} />
+      <SectionHeader word={t.projects.headline} phrase={t.projects.page_h1} as={full ? "h1" : "h2"} />
 
       <div className="px-6 md:px-16">
         {full ? (

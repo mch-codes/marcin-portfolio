@@ -9,6 +9,7 @@ export const translations = {
       top: "Volver arriba",
     },
     about: {
+      page_h1: "Marcin Chrzuszcz, desarrollador web en Madrid",
       title: "Sobre mí",
       p1: "Pasé años cocinando en Londres y Madrid. Las cocinas me enseñaron que la precisión y la creatividad no son opuestos: son *la misma habilidad*.",
       p2: "Encontré un segundo oficio que pide lo mismo y lo aprendí igual que aprendí a cocinar: con las manos, iterando. Oidoo, el software que empecé en paralelo, ya organiza la producción de una cocina real.",
@@ -22,6 +23,7 @@ export const translations = {
       cta_primary: "Cuéntame tu proyecto",
     },
     services: {
+      page_h1: "Diseño web en Madrid: servicios y precios",
       title: "Servicios",
       card1_title: "Landing page",
       card1_desc: "Una página que dice qué haces y consigue que te escriban.",
@@ -76,6 +78,7 @@ export const translations = {
       pick_message: "Hola, me interesa el servicio de {service}.",
     },
     projects: {
+      page_h1: "Webs hechas para negocios de Madrid",
       headline: "Proyectos",
       oidoo_tag: "Software propio",
       oidoo_status: "En producción",
@@ -116,6 +119,7 @@ export const translations = {
       card4_desc: "Digo lo que veo, aunque no convenga. Y construyo a mano, componente a componente — sin constructores de webs, sin plantillas de catálogo. Si está en tu web, la lógica la escribí yo.",
     },
     contact: {
+      page_h1: "Pide presupuesto para tu web en Madrid",
       title: "Contacto",
       name_label: "Nombre",
       email_label: "Email",
@@ -220,6 +224,7 @@ export const translations = {
       top: "Back to top",
     },
     about: {
+      page_h1: "Marcin Chrzuszcz, web developer in Madrid",
       title: "About me",
       p1: "I spent years cooking in London and Madrid. Kitchens taught me that precision and creativity aren't opposites — they're *the same skill*.",
       p2: "I found a second craft that asks for the same thing and learned it the way I learned to cook: hands-on, iterating. Oidoo, the software I started on the side, now runs production in a real kitchen.",
@@ -231,6 +236,7 @@ export const translations = {
       cta_primary: "Tell me about your project",
     },
     services: {
+      page_h1: "Web design in Madrid: services and prices",
       title: "Services",
       card1_title: "Landing page",
       card1_desc: "One page that says what you do and gets people in touch.",
@@ -282,6 +288,7 @@ export const translations = {
       pick_message: "Hi, I'm interested in the {service} service.",
     },
     projects: {
+      page_h1: "Websites built for Madrid businesses",
       headline: "Projects",
       oidoo_tag: "Own software",
       oidoo_status: "Live",
@@ -319,6 +326,7 @@ export const translations = {
       card4_desc: "I say what I actually see, even when it's inconvenient. And I build by hand, component by component — no site builders, no theme marketplace. If it's on your site, I wrote the logic behind it.",
     },
     contact: {
+      page_h1: "Get a quote for your website in Madrid",
       title: "Contact",
       name_label: "Name",
       email_label: "Email",

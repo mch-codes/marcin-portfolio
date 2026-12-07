@@ -37,22 +37,56 @@ const dmMono = DM_Mono({
 });
 
 
-// ProfilePage wrapper: a bare Person isn't a rich-result type, so Google's
-// Rich Results Test reported nothing.
+// One graph, two nodes sharing the Person by @id. ProfilePage because a bare
+// Person isn't a rich-result type; ProfessionalService is what local search
+// reads: a service-area business in Madrid, no street address. Prices mirror
+// the services page (translations.ts) — change them together.
+const PERSON_ID = `${SITE_URL}/#person`;
+const offer = (name: string, price: number) => ({
+  "@type": "Offer",
+  priceCurrency: "EUR",
+  priceSpecification: { "@type": "PriceSpecification", minPrice: price, priceCurrency: "EUR" },
+  itemOffered: { "@type": "Service", name },
+});
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  mainEntity: {
-    "@type": "Person",
-    name: "Marcin Chrzuszcz",
-    jobTitle: "Web Developer",
-    url: SITE_URL,
-    image: `${SITE_URL}/portrait.jpg`,
-    sameAs: [
-      "https://github.com/mch-codes",
-      "https://www.linkedin.com/in/marcin-chrzuszcz/",
-    ],
-  },
+  "@graph": [
+    {
+      "@type": "ProfilePage",
+      mainEntity: {
+        "@type": "Person",
+        "@id": PERSON_ID,
+        name: "Marcin Chrzuszcz",
+        jobTitle: "Web Developer",
+        url: SITE_URL,
+        image: `${SITE_URL}/portrait.jpg`,
+        sameAs: [
+          "https://github.com/mch-codes",
+          "https://www.linkedin.com/in/marcin-chrzuszcz/",
+        ],
+      },
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": `${SITE_URL}/#business`,
+      name: "Marcin Chrzuszcz — Diseño web",
+      description: "Webs a medida para negocios de Madrid, sin plantillas y hechas a mano.",
+      url: SITE_URL,
+      image: `${SITE_URL}/og.jpg`,
+      founder: { "@id": PERSON_ID },
+      areaServed: { "@type": "City", name: "Madrid" },
+      priceRange: "700€ – 2.500€",
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Diseño web",
+        itemListElement: [
+          offer("Landing page", 700),
+          offer("Portfolio", 1200),
+          offer("Tienda online", 2500),
+        ],
+      },
+    },
+  ],
 };
 
 // Stated once — it was three copies of the same two strings, and they had
@@ -69,9 +103,6 @@ export const metadata: Metadata = {
   // Sub-pages set a short title ("Servicios y precios") and get the name appended.
   title: { default: TITLE, template: "%s — Marcin Chrzuszcz" },
   description: DESCRIPTION,
-  alternates: {
-    canonical: SITE_URL,
-  },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,

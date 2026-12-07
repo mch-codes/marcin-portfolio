@@ -4,7 +4,7 @@ import Services from "@/components/Services";
 import Contact from "@/components/Contact";
 
 export const metadata: Metadata = pageMeta(
-  "Servicios y precios",
+  "Diseño web en Madrid: servicios y precios",
   "Landing page desde 700€, portfolio desde 1.200€, tienda online desde 2.500€. Extras, mantenimiento y plazos de entrega.",
   "/servicios",
 );

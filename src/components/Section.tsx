@@ -77,7 +77,7 @@ export const BADGE =
    text-[16vw] is only what the first paint and a no-JS render fall back to —
    kept near the fitted size at the gutters below so there is no visible jump. */
 function useFitToWidth(word: string, enabled: boolean) {
-  const ref = useRef<HTMLHeadingElement>(null);
+  const ref = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -134,9 +134,15 @@ export function Dot({ text }: { text: string }) {
 export function SectionHeader({
   word,
   as = "h2",
+  phrase,
   children,
 }: {
   word: string;
+  /** A sub-page's real heading, for search: "Diseño web en Madrid: servicios
+      y precios". Set small under the wordmark, inside the same h1, so the big
+      word stays the design and the h1 still says what the page is about.
+      Ignored on h2s. */
+  phrase?: string;
   /** h1 when the section is the page (a sub-page), h2 when it is one of several. */
   as?: "h1" | "h2";
   children?: React.ReactNode;
@@ -154,19 +160,34 @@ export function SectionHeader({
           The gutters are what size a page's wordmark: it fits its parent, so
           insetting the parent is the whole knob. The padding lives on an outer
           div, not the measuring box — clientWidth counts padding. */}
-      <div className={isPage ? "px-10 md:px-48" : "px-6 md:px-16"}>
+      {/* pt on a page's h1: the section padding was cut for home, and on its own
+          that left a sub-page's wordmark running up under the fixed header. */}
+      <div className={isPage ? "px-10 md:px-48 pt-16 md:pt-20" : "px-6 md:px-16"}>
         <div>
+          {/* Inline family, not a `font-sans` utility: the unlayered `h1, h2, h3`
+              rule in globals.css sets Fraunces at a specificity Tailwind's
+              layered utilities cannot beat. Same override the hero h1 carries.
+              The fit measures the word's own span, so the phrase below can't
+              change the wordmark's size; the heading is the full-width box. */}
           <Heading
-            ref={wordRef}
-            /* Inline, not a `font-sans` utility: the unlayered `h1, h2, h3` rule
-               in globals.css sets Fraunces at a specificity Tailwind's layered
-               utilities cannot beat. Same override the hero h1 carries. */
             style={{ fontFamily: "var(--font-inter), Inter, system-ui, sans-serif" }}
-            className={`w-fit font-bold text-text tracking-tighter leading-none lowercase whitespace-nowrap ${
-              isPage ? "text-[16vw] -mb-[0.15em]" : "text-3xl md:text-4xl"
-            }`}
+            className="font-bold text-text"
           >
-            <Dot text={word} />
+            <span
+              ref={wordRef}
+              className={`block w-fit tracking-tighter leading-none lowercase whitespace-nowrap ${
+                isPage ? "text-[16vw] -mb-[0.15em]" : "text-3xl md:text-4xl"
+              }`}
+            >
+              <Dot text={word} />
+            </span>
+            {/* The space keeps "Servicios. Diseño…" two words in the h1's text. */}
+            {isPage && phrase && " "}
+            {isPage && phrase && (
+              <span className="block mt-6 md:mt-8 text-base md:text-xl font-medium text-muted text-balance">
+                {phrase}
+              </span>
+            )}
           </Heading>
         </div>
       </div>

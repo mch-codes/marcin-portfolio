@@ -147,7 +147,7 @@ export default function Services({ as = "h2" }: { as?: "h1" | "h2" }) {
     // flicking to an I-beam over every line of type. The CTA is an <a>, which
     // has its own cursor rule, so it still gets the hand.
     <section id="services" className="py-8 md:py-10 relative overflow-hidden cursor-default">
-      <SectionHeader word={t.services.title} as={as} />
+      <SectionHeader word={t.services.title} phrase={t.services.page_h1} as={as} />
 
       <div className="px-6 md:px-16">
         {/* Three tiers now instead of four — Maintenance and the former

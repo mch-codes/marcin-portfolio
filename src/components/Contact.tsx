@@ -77,7 +77,7 @@ export default function Contact({ as = "h2" }: { as?: "h1" | "h2" }) {
 
   return (
     <section id="contact" className="py-8 md:py-10 relative">
-      <SectionHeader word={t.contact.title} as={as} />
+      <SectionHeader word={t.contact.title} phrase={t.contact.page_h1} as={as} />
 
       <div className="px-6 md:px-16">
         {/* The form is the only thing in this section now, so it is a single
